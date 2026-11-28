@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>庙堂千年 · 中国古代政治制度演进图谱</title>
+<meta name="description" content="交互式中国古代政治制度学习网站：从夏商周到明清，分封制、郡县制、三公九卿、科举制、三省六部制、行省制、内阁、军机处与监察制度，配有时间轴、结构图、朝代对比、测验与本地知识库问答。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='8' fill='%23b5452f'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='%23fff' font-family='serif'%3E政%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="inkblur"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2"/></filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+  </defs>
+</svg>
+
+<header id="nav">
+  <a class="brand" href="#top" aria-label="回到顶部">
+    <span class="seal-mini">庙堂</span>
+    <span class="brand-text"><b>庙堂千年</b><small>中国古代政治制度演进图谱</small></span>
+  </a>
+  <nav class="links" id="navlinks">
+    <a href="#timeline">时间轴</a>
+    <a href="#systems">制度图鉴</a>
+    <a href="#compare">朝代对比</a>
+    <a href="#evolve">演变主线</a>
+    <a href="#ai">AI 史官</a>
+    <a href="#quiz">测验</a>
+    <a href="#sources">来源</a>
+  </nav>
+  <div class="nav-tools">
+    <button class="icon-btn" id="searchBtn" title="搜索（Ctrl/⌘+K）" aria-label="搜索"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><kbd>⌘K</kbd></button>
+    <button class="icon-btn" id="themeBtn" title="切换宣纸 / 墨夜主题" aria-label="切换主题"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+    <button class="icon-btn menu-btn" id="menuBtn" aria-label="菜单"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <svg class="mountains" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <path class="m3" d="M0 300 C120 230 200 260 300 200 C380 150 450 210 540 170 C640 120 700 190 800 160 C900 120 980 180 1080 140 C1180 100 1260 170 1440 130 L1440 420 L0 420Z"/>
+      <path class="m2" d="M0 340 C100 300 180 320 260 270 C330 230 420 300 520 250 C600 210 680 280 760 240 C860 190 940 270 1040 230 C1140 190 1240 260 1440 220 L1440 420 L0 420Z"/>
+      <path class="m1" d="M0 380 C140 340 220 370 340 330 C440 300 520 350 640 320 C760 290 860 350 980 320 C1100 290 1220 340 1440 310 L1440 420 L0 420Z"/>
+      <circle class="sun" cx="1160" cy="110" r="46"/>
+    </svg>
+    <div class="hero-inner">
+      <div class="hero-seal" aria-hidden="true"><span>政</span><span>制</span><span>千</span><span>年</span></div>
+      <h1><span class="ink">庙堂千年</span></h1>
+      <p class="lead">从“分封天下”到“军机承旨”——用时间轴、结构图、对比工具和本地知识库问答，看懂中国古代政治制度怎样一步步演变。</p>
+      <div class="hero-cta">
+        <a class="btn primary" href="#timeline">开始探索 →</a>
+        <a class="btn" href="#ai">问问 AI 史官</a>
+      </div>
+      <div class="stats" id="stats"></div>
+    </div>
+  </section>
+
+  <section id="timeline" class="sec">
+    <div class="sec-head"><span class="num">壹</span><div><h2>制度时间轴</h2><p>拖动游标、点击朝代，或按 <kbd>←</kbd><kbd>→</kbd> 逐个事件跳转，<kbd>空格</kbd> 自动播放。</p></div></div>
+    <div class="tl-wrap card">
+      <div class="tl-top">
+        <div class="tl-year"><span id="tlYear">前221年</span><small id="tlEraName">秦</small></div>
+        <div class="tl-ctrl">
+          <button class="icon-btn" id="tlPrev" aria-label="上一事件"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <button class="icon-btn play" id="tlPlay" aria-label="播放"><svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5l11 7-11 7z"/></svg></button>
+          <button class="icon-btn" id="tlNext" aria-label="下一事件"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+      <div class="lanes-scroll"><svg id="lanes" role="img" aria-label="制度演变泳道图"></svg></div>
+      <input type="range" id="tlRange" min="0" max="1000" value="500" aria-label="年份游标">
+      <p class="hint">注：前221年以前的时间段已压缩显示；夏商年代据“夏商周断代工程”，为约数。</p>
+    </div>
+    <div class="tl-panel">
+      <article class="card era-card" id="eraCard"></article>
+      <article class="card ev-card"><h3>重大事件</h3><ol id="evList"></ol></article>
+    </div>
+  </section>
+
+  <section id="systems" class="sec">
+    <div class="sec-head"><span class="num">贰</span><div><h2>制度图鉴</h2><p>每张卡片都有：所属朝代、制度内容、设立目的、历史影响和结构示意图。点击卡片查看详情。</p></div></div>
+    <div class="filters" id="filters"></div>
+    <div class="sys-grid" id="sysGrid"></div>
+  </section>
+
+  <section id="compare" class="sec">
+    <div class="sec-head"><span class="num">叁</span><div><h2>朝代对比器</h2><p>任选两个朝代，按六个维度并排比较；不同之处会高亮。</p></div></div>
+    <div class="card cmp">
+      <div class="cmp-pick">
+        <select id="cmpA" aria-label="朝代A"></select>
+        <button class="icon-btn" id="cmpSwap" title="交换" aria-label="交换"><svg viewBox="0 0 24 24"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg></button>
+        <select id="cmpB" aria-label="朝代B"></select>
+      </div>
+      <div id="cmpTable" class="cmp-table"></div>
+      <p class="hint">表格为教材常见概括，具体制度在朝代内部也有前后变化。</p>
+    </div>
+  </section>
+
+  <section id="evolve" class="sec">
+    <div class="sec-head"><span class="num">肆</span><div><h2>演变主线：中央集权与君主专制</h2><p>两条主线贯穿两千年：中央对地方的控制越来越强，相权越来越弱、皇权越来越集中。</p></div></div>
+    <div class="evolve-grid">
+      <div class="card ev-line" id="lineA"></div>
+      <div class="card ev-line" id="lineB"></div>
+      <div class="card ev-line" id="lineC"></div>
+    </div>
+  </section>
+
+  <section id="ai" class="sec">
+    <div class="sec-head"><span class="num">伍</span><div><h2>AI 史官 · 本地知识库问答</h2><p>它是运行在你浏览器里的<strong>本地检索助手</strong>：把你的问题切分成词，在本站内置的知识库里做关键词和模糊匹配，找出最相关的段落来回答。它<strong>不是联网的大模型</strong>，知识库之外的问题答不了，也不会编答案。</p></div></div>
+    <div class="chat card">
+      <div class="chat-head">
+        <div class="avatar">史</div>
+        <div><b>AI 史官</b><small>本地知识库 · <span id="kbSize"></span> 条 · 离线可用</small></div>
+        <span class="badge">非联网模型</span>
+      </div>
+      <div class="chat-log" id="chatLog" aria-live="polite"></div>
+      <div class="chips" id="chips"></div>
+      <form class="chat-input" id="chatForm">
+        <input id="chatInput" autocomplete="off" placeholder="例如：朱元璋为什么废丞相？ / 科举和九品中正制有什么区别？" aria-label="提问">
+        <button class="btn primary" type="submit">提问</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="quiz" class="sec">
+    <div class="sec-head"><span class="num">陆</span><div><h2>随堂测验</h2><p>每轮随机 10 题，答完立即看解析；最高分保存在本机。</p></div></div>
+    <div class="card quiz" id="quizBox"></div>
+  </section>
+
+  <section id="sources" class="sec">
+    <div class="sec-head"><span class="num">柒</span><div><h2>资料来源</h2><p>本站内容依据中学历史教材的通行表述，并参考以下公开资料（链接均已核验可访问）。如发现错误，欢迎指正。</p></div></div>
+    <div class="card src-list" id="srcList"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="seal-mini big">庙堂</div>
+  <p>庙堂千年 · 中国古代政治制度演进图谱 —— 纯静态网页，可离线打开。年代与制度为教学概括，复杂细节请以学术著作为准。</p>
+</footer>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-back" data-close></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <button class="icon-btn close" data-close aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="search" id="search" hidden>
+  <div class="modal-back" data-sclose></div>
+  <div class="search-card">
+    <input id="searchInput" placeholder="搜索制度、朝代、事件、人物……" autocomplete="off" aria-label="搜索">
+    <div id="searchRes" class="search-res"></div>
+    <div class="search-foot"><kbd>↑</kbd><kbd>↓</kbd> 选择 · <kbd>Enter</kbd> 打开 · <kbd>Esc</kbd> 关闭</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
