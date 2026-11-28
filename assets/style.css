@@ -298,3 +298,23 @@ footer p{max-width:620px;margin:.8rem auto 0}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 @media (max-width:640px){.stats{gap:1rem;padding:.7rem 1rem}.stat b{font-size:1.45rem}.stat span{font-size:.72rem}}
+
+/* v2: 版权、人物志 */
+.byline{margin:.9rem 0 0;font-size:.82rem;color:var(--muted);letter-spacing:.08em}
+footer .copy{margin-top:1.2rem;color:var(--ink2);font-size:.92rem;line-height:1.8}
+footer .copy-sub{font-size:.76rem;margin-top:.4rem}
+.m-copy{margin-top:1.4rem;padding-top:.8rem;border-top:1px dashed var(--line);text-align:center;font-size:.76rem;color:var(--muted)}
+.search-foot .cr{display:block;margin-top:.3rem;font-size:.7rem}
+.fig-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem}
+.fig{padding:1.1rem 1.2rem 1.2rem;display:flex;flex-direction:column;gap:.35rem}
+.fig .f-top{display:flex;align-items:baseline;justify-content:space-between;gap:.6rem}
+.fig .f-name{font-family:var(--kai);font-size:1.3rem;letter-spacing:.06em}
+.fig .f-dyn{font-size:.78rem;color:var(--ver);border:1px solid var(--ver);border-radius:999px;padding:0 .55rem;white-space:nowrap}
+.fig .f-years{font-size:.8rem;color:var(--muted)}
+.fig .f-role{font-size:.9rem;color:var(--ink2);font-weight:500}
+.fig p{margin:.2rem 0 .5rem;font-size:.9rem;color:var(--ink2);line-height:1.75;flex:1}
+.fig .tag{align-self:flex-start}
+@media (max-width:1180px) and (min-width:981px){.links a{padding:.35rem .5rem;font-size:.86rem}.brand-text small{display:none}}
+#lanes .item text.out,#lanes .item.on text.out{fill:var(--ink2);font-size:11px;font-weight:400}
+.swipe{display:none;text-align:center}
+@media (max-width:640px){.m-diagram svg{max-width:none;margin:0 auto}.swipe{display:block}.m-diagram{padding:.7rem}}

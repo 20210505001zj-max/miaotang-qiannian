@@ -4,7 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>庙堂千年 · 中国古代政治制度演进图谱</title>
-<meta name="description" content="交互式中国古代政治制度学习网站：从夏商周到明清，分封制、郡县制、三公九卿、科举制、三省六部制、行省制、内阁、军机处与监察制度，配有时间轴、结构图、朝代对比、测验与本地知识库问答。">
+<meta name="description" content="交互式中国古代政治制度学习网站：从夏商周到明清，分封制、郡县制、三公九卿、科举制、三省六部制、行省制、内阁、军机处与监察制度，以及商鞅变法、王安石变法、张居正改革、土司与改土归流等，配有时间轴、结构图、朝代对比、人物志、测验与本地知识库问答。">
+<meta name="author" content="Yulin (Johnny) Zhang">
+<meta name="copyright" content="© 2026 Yulin (Johnny) Zhang. All rights reserved.">
+<meta property="og:title" content="庙堂千年 · 中国古代政治制度演进图谱">
+<meta property="og:type" content="website">
+<meta property="og:description" content="交互式中国古代政治制度学习网站：时间轴、结构图、朝代对比、人物志、测验与本地知识库问答。作者：Yulin (Johnny) Zhang">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='8' fill='%23b5452f'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='%23fff' font-family='serif'%3E政%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -27,6 +32,7 @@
     <a href="#systems">制度图鉴</a>
     <a href="#compare">朝代对比</a>
     <a href="#evolve">演变主线</a>
+    <a href="#figures">人物志</a>
     <a href="#ai">AI 史官</a>
     <a href="#quiz">测验</a>
     <a href="#sources">来源</a>
@@ -55,6 +61,7 @@
         <a class="btn" href="#ai">问问 AI 史官</a>
       </div>
       <div class="stats" id="stats"></div>
+      <p class="byline">作者：Yulin (Johnny) Zhang · © 2026</p>
     </div>
   </section>
 
@@ -107,8 +114,13 @@
     </div>
   </section>
 
+  <section id="figures" class="sec">
+    <div class="sec-head"><span class="num">伍</span><div><h2>人物志：改变制度的人</h2><p>从商鞅、秦始皇到张居正、雍正帝，看这些人物在制度变迁中做了什么；点击按钮可跳到相关制度。</p></div></div>
+    <div class="fig-grid" id="figGrid"></div>
+  </section>
+
   <section id="ai" class="sec">
-    <div class="sec-head"><span class="num">伍</span><div><h2>AI 史官 · 本地知识库问答</h2><p>它是运行在你浏览器里的<strong>本地检索助手</strong>：把你的问题切分成词，在本站内置的知识库里做关键词和模糊匹配，找出最相关的段落来回答。它<strong>不是联网的大模型</strong>，知识库之外的问题答不了，也不会编答案。</p></div></div>
+    <div class="sec-head"><span class="num">陆</span><div><h2>AI 史官 · 本地知识库问答</h2><p>它是运行在你浏览器里的<strong>本地检索助手</strong>：把你的问题切分成词，在本站内置的知识库里做关键词和模糊匹配，找出最相关的段落来回答。它<strong>不是联网的大模型</strong>，知识库之外的问题答不了，也不会编答案。</p></div></div>
     <div class="chat card">
       <div class="chat-head">
         <div class="avatar">史</div>
@@ -125,12 +137,12 @@
   </section>
 
   <section id="quiz" class="sec">
-    <div class="sec-head"><span class="num">陆</span><div><h2>随堂测验</h2><p>每轮随机 10 题，答完立即看解析；最高分保存在本机。</p></div></div>
+    <div class="sec-head"><span class="num">柒</span><div><h2>随堂测验</h2><p>题库共 <span id="quizTotal"></span> 题，每轮随机抽 10 题，答完立即看解析；最高分保存在本机。</p></div></div>
     <div class="card quiz" id="quizBox"></div>
   </section>
 
   <section id="sources" class="sec">
-    <div class="sec-head"><span class="num">柒</span><div><h2>资料来源</h2><p>本站内容依据中学历史教材的通行表述，并参考以下公开资料（链接均已核验可访问）。如发现错误，欢迎指正。</p></div></div>
+    <div class="sec-head"><span class="num">捌</span><div><h2>资料来源</h2><p>本站内容依据中学历史教材的通行表述，并参考以下公开资料（链接于2026年11月28日逐条核验可访问）。如发现错误，欢迎指正。</p></div></div>
     <div class="card src-list" id="srcList"></div>
   </section>
 </main>
@@ -138,6 +150,8 @@
 <footer>
   <div class="seal-mini big">庙堂</div>
   <p>庙堂千年 · 中国古代政治制度演进图谱 —— 纯静态网页，可离线打开。年代与制度为教学概括，复杂细节请以学术著作为准。</p>
+  <p class="copy"><b>作者：Yulin (Johnny) Zhang</b><br>© 2026 Yulin (Johnny) Zhang. All rights reserved.</p>
+  <p class="copy-sub">本站引用的史料与图表说明均注明来源；版权保留，未经许可请勿转载或用于商业用途。</p>
 </footer>
 
 <div class="modal" id="modal" hidden>
@@ -145,6 +159,7 @@
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="mTitle">
     <button class="icon-btn close" data-close aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div id="modalBody"></div>
+    <div class="m-copy">作者：Yulin (Johnny) Zhang · © 2026 Yulin (Johnny) Zhang. All rights reserved.</div>
   </div>
 </div>
 
@@ -153,7 +168,7 @@
   <div class="search-card">
     <input id="searchInput" placeholder="搜索制度、朝代、事件、人物……" autocomplete="off" aria-label="搜索">
     <div id="searchRes" class="search-res"></div>
-    <div class="search-foot"><kbd>↑</kbd><kbd>↓</kbd> 选择 · <kbd>Enter</kbd> 打开 · <kbd>Esc</kbd> 关闭</div>
+    <div class="search-foot"><kbd>↑</kbd><kbd>↓</kbd> 选择 · <kbd>Enter</kbd> 打开 · <kbd>Esc</kbd> 关闭<span class="cr">© 2026 Yulin (Johnny) Zhang. All rights reserved.</span></div>
   </div>
 </div>
 

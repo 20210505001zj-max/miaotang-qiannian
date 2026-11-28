@@ -35,7 +35,7 @@
 
   /* ---------- stats ---------- */
   $('#stats').innerHTML = [
-    [D.eras.length, '个历史时期'], [D.systems.length, '项核心制度'], [D.events.length, '个关键事件'], ['约4000', '年时间跨度']
+    [D.eras.length, '个历史时期'], [D.systems.length, '项制度与改革'], [D.events.length, '个关键事件'], [D.figures.length, '位关键人物'], [D.quiz.length, '道测验题'], ['约4000', '年时间跨度']
   ].map(([n, t]) => `<div class="stat"><b data-n="${n}">${n}</b><span>${t}</span></div>`).join('');
   $$('.stat b').forEach(b => {
     const n = +b.dataset.n; if (!n) return; let i = 0;
@@ -131,7 +131,7 @@
     const li = D.lanes.findIndex(l => l.id === it.lane), y = LANE_Y + li * LANE_H;
     const x1 = xOf(it.a), x2 = xOf(it.b), w = Math.max(4, x2 - x1 - 2);
     const lbl = it.label.length * 12.5 + 8 < w ? it.label : (it.label.length * 12.5 * 0.5 < w ? it.label.slice(0, Math.max(1, Math.floor(w / 13))) : '');
-    h += `<g class="item${it.sys ? ' sys' : ''}" data-i="${i}" ${it.sys ? `data-sys="${it.sys}"` : ''}><title>${it.label}（${fy(it.a)}—${fy(it.b)}）${it.sys ? ' · 点击查看' : ''}</title><rect x="${x1 + 1}" y="${y + 3}" width="${w}" height="${LANE_H - 12}" rx="6"/><text x="${x1 + 1 + w / 2}" y="${y + 23}" text-anchor="middle">${lbl}</text></g>`;
+    h += `<g class="item${it.sys ? ' sys' : ''}" data-i="${i}" ${it.sys ? `data-sys="${it.sys}"` : ''}><title>${it.label}（${fy(it.a)}—${fy(it.b)}）${it.sys ? ' · 点击查看' : ''}</title><rect x="${x1 + 1}" y="${y + 3}" width="${w}" height="${LANE_H - 12}" rx="6"/><text x="${x1 + 1 + w / 2}" y="${y + 23}" text-anchor="middle">${lbl}</text>${!lbl && it.sys ? `<text class="out" x="${x1 + w + 6}" y="${y + 22}" text-anchor="start">${it.label}</text>` : ''}</g>`;
   });
   h += `<text class="lane-label" x="6" y="${EV_Y + 4}">事件</text><line x1="${LX}" y1="${EV_Y}" x2="${LX + PX}" y2="${EV_Y}" stroke="var(--line)"/>`;
   D.events.forEach((e, i) => { h += `<circle class="ev-dot" data-ev="${i}" cx="${xOf(e.y)}" cy="${EV_Y}" r="4"><title>${fy(e.y)}：${e.t}</title></circle>`; });
@@ -240,14 +240,14 @@
     const s = SYS[id]; if (!s) return;
     stopPlay(); lastFocus = document.activeElement;
     $('#modalBody').innerHTML = `
-      <div class="m-head"><div class="m-seal">${s.seal}</div><div><h2 id="mTitle">${s.name}</h2><div class="meta">${s.cat} · ${s.dyn} · ${fy(s.span[0])}—${s.span[1] >= 1905 ? fy(s.span[1]) : fy(s.span[1]) + '前后'}</div></div></div>
+      <div class="m-head"><div class="m-seal">${s.seal}</div><div><h2 id="mTitle">${s.name}</h2><div class="meta">${s.cat} · ${s.dyn} · ${fy(s.span[0])}—${(s.span[1] >= 1905 || s.exact) ? fy(s.span[1]) : fy(s.span[1]) + '前后'}</div></div></div>
       <div class="m-grid">
         <div class="m-block"><h4>它是什么</h4><p>${esc(s.what)}</p></div>
         <div class="m-block g"><h4>设立目的</h4><p>${esc(s.purpose)}</p></div>
         <div class="m-block j"><h4>运作与补充</h4><p>${esc(s.duty)}</p></div>
         <div class="m-block b"><h4>历史影响</h4><ul>${s.effects.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
       </div>
-      <div class="m-diagram"><h4>结构示意图</h4>${orgChart(s.tree, s.flow, false)}${s.flow ? '<p class="hint" style="text-align:center">金色虚线箭头表示政令流转：中书起草 → 门下审议 → 尚书执行</p>' : ''}</div>
+      <div class="m-diagram"><h4>结构示意图</h4>${orgChart(s.tree, s.flow, false)}<p class="hint swipe">结构图较宽时可左右滑动查看</p>${s.flow ? '<p class="hint" style="text-align:center">金色虚线箭头表示政令流转：中书起草 → 门下审议 → 尚书执行</p>' : ''}</div>
       <div class="m-foot"><b>相关制度：</b>${s.related.map(r => `<button class="tag" data-sys="${r}">${SYS[r].name}</button>`).join('')}</div>
       <div class="m-foot"><button class="btn" id="mGoTl">在时间轴上定位</button><button class="btn" id="mAsk">问 AI 史官</button></div>
       <div class="m-foot"><b>参考：</b>${s.src.map(k => `<a href="${SRC[k].u}" target="_blank" rel="noopener">${esc(SRC[k].t)} ↗</a>`).join(' · ')}</div>`;
@@ -302,8 +302,21 @@
     $(L.el).innerHTML = `<h3>${L.t}</h3><div class="sub">${L.sub}</div><ol class="steps">${L.steps.map(([a, b, s, peak]) => `<li class="${peak ? 'peak' : ''}" ${s ? `data-sys="${s}"` : ''}><b>${a}</b><span>${b}</span></li>`).join('')}</ol>`;
   });
 
+  /* ---------- 人物志 ---------- */
+  const figGrid = $('#figGrid');
+  if (figGrid) {
+    figGrid.innerHTML = D.figures.map(f => `
+      <article class="card fig fade-in">
+        <div class="f-top"><span class="f-name">${esc(f.name)}</span><span class="f-dyn">${esc(f.dyn)}</span></div>
+        <div class="f-years">${esc(f.years)}</div>
+        <div class="f-role">${esc(f.role)}</div>
+        <p>${esc(f.deeds)}</p>
+        <button class="tag" data-sys="${f.s}">相关：${esc(SYS[f.s].name)}</button>
+      </article>`).join('');
+  }
+
   /* ---------- AI 史官：本地检索 ---------- */
-  const ALIAS = { '三省': 'sansheng', '六部': 'sansheng', '中书省': 'sansheng', '门下省': 'sansheng', '尚书省': 'sansheng', '科举': 'keju', '考试': 'keju', '进士': 'keju', '九品': 'jiupin', '中正': 'jiupin', '孝廉': 'chaju', '察举': 'chaju', '郡县': 'junxian', '分封': 'fenfeng', '诸侯': 'fenfeng', '宗法': 'zongfa', '嫡长子': 'zongfa', '大宗': 'zongfa', '三公': 'sangong', '九卿': 'sangong', '丞相': 'sangong', '御史': 'jiancha', '都察院': 'jiancha', '御史台': 'jiancha', '监察': 'jiancha', '行省': 'xingsheng', '腹里': 'xingsheng', '内阁': 'neige', '大学士': 'neige', '军机': 'junjichu', '军机大臣': 'junjichu', '二府': 'ersong', '三司使': 'ersong', '枢密院': 'ersong', '中书门下': 'ersong', '君主专制': 'jiquan', '中央集权': 'jiquan', '专制': 'jiquan', '集权': 'jiquan' };
+  const ALIAS = { '三省': 'sansheng', '六部': 'sansheng', '中书省': 'sansheng', '门下省': 'sansheng', '尚书省': 'sansheng', '科举': 'keju', '考试': 'keju', '进士': 'keju', '九品': 'jiupin', '中正': 'jiupin', '孝廉': 'chaju', '察举': 'chaju', '郡县': 'junxian', '分封': 'fenfeng', '诸侯': 'fenfeng', '宗法': 'zongfa', '嫡长子': 'zongfa', '大宗': 'zongfa', '三公': 'sangong', '九卿': 'sangong', '丞相': 'sangong', '御史': 'jiancha', '都察院': 'jiancha', '御史台': 'jiancha', '监察': 'jiancha', '行省': 'xingsheng', '腹里': 'xingsheng', '内阁': 'neige', '大学士': 'neige', '军机': 'junjichu', '军机大臣': 'junjichu', '二府': 'ersong', '三司使': 'ersong', '枢密院': 'ersong', '中书门下': 'ersong', '君主专制': 'jiquan', '中央集权': 'jiquan', '专制': 'jiquan', '集权': 'jiquan', '商鞅': 'shangyang', '军功爵': 'shangyang', '皇帝制度': 'huangdi', '郡国并行': 'junguo', '推恩令': 'junguo', '七国之乱': 'junguo', '中朝': 'zhongchao', '尚书台': 'zhongchao', '孝文帝': 'xiaowendi', '均田制': 'xiaowendi', '节度使': 'fanzhen', '藩镇': 'fanzhen', '通判': 'songdifang', '知州': 'songdifang', '王安石': 'wanganshi', '熙宁变法': 'wanganshi', '青苗法': 'wanganshi', '土司': 'tusi', '改土归流': 'tusi', '锦衣卫': 'changwei', '东厂': 'changwei', '厂卫': 'changwei', '张居正': 'zhangjuzheng', '一条鞭法': 'zhangjuzheng', '考成法': 'zhangjuzheng', '密折': 'zouzhe', '奏折': 'zouzhe', '廷寄': 'zouzhe', '总督': 'dufu', '巡抚': 'dufu', '督抚': 'dufu' };
   const STOP = /(请问|请|告诉我|一下|关于|的|了|吗|呢|吧|啊|呀|是什么|什么是|什么|怎么样|怎么|如何|为什么|为何|哪些|哪个|哪位|哪年|有没有|有哪些|介绍|讲讲|说说|解释|简单|主要|内容|一个|这个|那个|和|与|跟|及|还有|是|有|在|对|中国|古代|我|你|？|\?|，|。|！|、|\s)/g;
   const docs = [];
   D.systems.forEach(s => {
@@ -315,6 +328,11 @@
     docs.push({ sys: s.id, f: 'effects', title: `${s.name}有什么影响？`, text: s.effects.map((e, i) => `${'①②③④'[i]}${e}`).join('；') + '。', keys });
   });
   D.faq.forEach(q => docs.push({ sys: q.s, f: 'faq', title: q.q, text: q.a, keys: q.k }));
+  D.figures.forEach(f => {
+    const base = f.name.replace(/（.*?）/g, ''), inner = (f.name.match(/（(.*?)）/) || [])[1];
+    const keys = [base, ...(inner ? [inner] : []), ...(f.k || [])].filter(k => k.length >= 2);
+    docs.push({ sys: f.s, f: 'person', title: `${base}是谁？`, text: `${base}（${f.years}，${f.dyn}）：${f.role}。${f.deeds}`, keys });
+  });
   D.eras.forEach(e => docs.push({ era: e.id, f: 'era', title: `${e.name}的政治制度`, text: `${e.name}（${e.approx ? '约' : ''}${fy(e.start)}—${fy(e.end)}，都城：${e.capital}）：${e.summary}`, keys: [e.name + '朝', e.name + '代', e.name] }));
   D.events.forEach(e => docs.push({ sys: e.s[0], f: 'event', title: `${fy(e.y)}发生了什么？`, text: `${fy(e.y)}：${e.t}。`, keys: [String(Math.abs(e.y)) + '年'] }));
   $('#kbSize').textContent = docs.length;
@@ -344,6 +362,7 @@
       bgs.forEach(b => { if (d.bg.has(b)) sc += idf(b); });
       if (intent && d.f === intent && sysHits.has(d.sys)) sc *= 1.7;
       if (!intent && !specific.length && d.f === 'what' && sysHits.has(d.sys)) sc *= 1.3;
+      if (d.f === 'person' && /谁|人物|是哪位|生平|简介/.test(raw) && terms.some(t => d.keys.includes(t))) sc *= 2.6;
       if (d.f === 'faq') sc *= 1.15;
       if (d.f === 'event') sc *= 0.7;
       if (d.f === 'era' && terms.some(t => !d.keys.includes(t))) sc *= 0.7;
@@ -365,7 +384,10 @@
       return { title: `${a}与${b}的政治制度对比`, html: '<ul>' + D.compare.dims.map((d, i) => `<li><b>${d}</b>：${esc(A[i])} ／ ${esc(B[i])}</li>`).join('') + '</ul><p>也可以在上方“朝代对比器”里查看完整表格。</p>', r, conf: 0.85, open: [] };
     }
     const top = r.scored[0];
-    if (!top || top.sc < 3.2) return { title: null, r, conf: 0, open: [] };
+    const mb = top ? r.bgs.filter(b => top.d.bg.has(b)).length : 0;
+    // 防止“凭一两个泛词硬凑答案”：没有命中专有词时，要求覆盖大部分关键词；只命中朝代名而剩余词全不匹配时也不作答
+    const weak = top && ((!r.terms.length && r.bgs.length >= 2 && mb < Math.ceil(r.bgs.length * 0.6)) || (top.d.f === 'era' && r.bgs.length >= 1 && mb === 0));
+    if (!top || top.sc < 3.2 || weak) return { title: null, r, conf: 0, open: [] };
     const conf = Math.min(0.98, top.sc / (top.sc + 6));
     return { title: top.d.title, html: `<p>${esc(top.d.text)}</p>`, r, conf, open: top.d.sys ? [top.d.sys] : [], era: top.d.era, alt: r.scored.slice(1).filter(x => x.d.title !== top.d.title && x.sc > top.sc * 0.45).slice(0, 3).map(x => x.d.title) };
   }
@@ -398,7 +420,7 @@
     }, 450 + Math.random() * 350);
   }
   addMsg('bot', '<div class="q">你好，我是 AI 史官</div><p>我会在本站内置的知识库里检索答案：制度是什么、为什么设立、有什么影响、两种制度或两个朝代有何区别，都可以问。我是本地检索助手，不是联网大模型，答不上来的会直接告诉你。</p>');
-  const sugg = ['三省六部制是什么？', '朱元璋为什么废丞相？', '科举制和九品中正制有什么区别？', '军机处有什么影响？', '唐朝和宋朝对比', '什么是推恩令？', '票拟和批红是什么？', '古代政治制度演变有什么规律？'];
+  const sugg = ['三省六部制是什么？', '朱元璋为什么废丞相？', '科举制和九品中正制有什么区别？', '军机处有什么影响？', '唐朝和宋朝对比', '什么是推恩令？', '票拟和批红是什么？', '古代政治制度演变有什么规律？', '王安石变法有哪些新法？', '张居正改革做了什么？', '什么是改土归流？', '密折和廷寄是什么？'];
   $('#chips').innerHTML = sugg.map(s => `<button data-ask="${s}">${s}</button>`).join('');
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-ask]'); if (b) { ask(b.dataset.ask); return; }
@@ -444,6 +466,8 @@
   }
   newQuiz();
 
+  $('#quizTotal').textContent = D.quiz.length;
+
   /* ---------- sources ---------- */
   $('#srcList').innerHTML = D.sources.map(s => `<a href="${s.u}" target="_blank" rel="noopener">${esc(s.t)} ↗</a>`).join('');
 
@@ -452,6 +476,7 @@
     ...D.systems.map(s => ({ k: '制度', t: s.name, d: s.what, go: () => openSystem(s.id) })),
     ...D.eras.map(e => ({ k: '朝代', t: e.name, d: e.summary, go: () => { setYear(e.start); $('#timeline').scrollIntoView({ behavior: 'smooth' }); } })),
     ...D.events.map(e => ({ k: '事件', t: fy(e.y), d: e.t, go: () => { setYear(e.y); $('#timeline').scrollIntoView({ behavior: 'smooth' }); } })),
+    ...D.figures.map(f => ({ k: '人物', t: f.name, d: `${f.years}，${f.dyn}。${f.role}。${f.deeds}`, go: () => openSystem(f.s) })),
     ...D.faq.map(f => ({ k: '问答', t: f.q, d: f.a, go: () => { $('#ai').scrollIntoView({ behavior: 'smooth' }); ask(f.q); } }))
   ];
   let sres = [], ssel = 0;
