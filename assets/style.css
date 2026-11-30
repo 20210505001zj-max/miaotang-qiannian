@@ -318,3 +318,53 @@ footer .copy-sub{font-size:.76rem;margin-top:.4rem}
 #lanes .item text.out,#lanes .item.on text.out{fill:var(--ink2);font-size:11px;font-weight:400}
 .swipe{display:none;text-align:center}
 @media (max-width:640px){.m-diagram svg{max-width:none;margin:0 auto}.swipe{display:block}.m-diagram{padding:.7rem}}
+
+/* v3: 疆域地图 */
+.maps-wrap{padding:1.2rem 1.2rem 1.1rem}
+.maps-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.9rem}
+.maps-chips button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:.28rem .8rem;font-size:.86rem;transition:.2s;color:var(--ink2)}
+.maps-chips button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.maps-chips button:hover{border-color:var(--ver);color:var(--ver)}
+.maps-chips button.on:hover{color:var(--paper)}
+.maps-ctrl{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin:.2rem 0 .15rem}
+.maps-year{text-align:center;flex:1}
+.maps-year span{display:block;font-family:var(--kai);font-size:clamp(1.6rem,4vw,2.2rem);line-height:1.15;color:var(--ver)}
+.maps-year small{color:var(--muted);font-size:.88rem}
+.maps-stage{margin:0.7rem 0 0}
+.maps-img{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--paper2) 60%,#fff);overflow:hidden;cursor:zoom-in;transition:box-shadow .2s}
+.maps-img:hover{box-shadow:var(--shadow)}
+.maps-img img{display:block;width:100%;height:auto;max-height:min(72vh,820px);object-fit:contain;background:#f7f3ea}
+.maps-stage figcaption{margin:.85rem .15rem 0;font-size:.95rem;color:var(--ink2);line-height:1.8}
+.maps-stage figcaption h4{font-family:var(--serif);font-size:1.05rem;color:var(--ink);margin:0 0 .35rem;font-weight:600}
+.maps-stage .kv{margin:.15rem 0}
+.maps-stage .kv b{color:var(--ink);font-weight:600}
+.maps-src{margin-top:.7rem;padding-top:.55rem;border-top:1px dashed var(--line);font-size:.8rem;color:var(--muted);line-height:1.7}
+.maps-src a{color:var(--ink2)}
+.era-maps{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.85rem}
+.map-mini{display:flex;align-items:center;gap:.55rem;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:.25rem .7rem .25rem .25rem;color:var(--ink);text-align:left;transition:.2s}
+.map-mini:hover{border-color:var(--ver);color:var(--ver)}
+.map-mini img{width:72px;height:52px;object-fit:cover;border-radius:8px;background:#efe8d8;flex:none}
+.map-mini span{font-size:.86rem}
+.map-link{margin-left:.35rem;border:1px solid var(--ver);color:var(--ver);background:transparent;border-radius:999px;padding:0 .5rem;font-size:.72rem;font-weight:500;vertical-align:middle}
+.map-link:hover{background:var(--ver);color:#fff}
+.cmp-table .h .map-link{margin-top:.2rem;display:inline-block}
+
+.maplb{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:2vh 1rem}
+.maplb[hidden]{display:none}
+.maplb .modal-back{position:absolute;inset:0;background:rgba(20,16,12,.72);backdrop-filter:blur(6px)}
+.maplb-card{position:relative;width:min(1200px,100%);max-height:96vh;overflow:auto;background:var(--card);border-radius:18px;padding:1.2rem 1.2rem 1.3rem;box-shadow:0 30px 80px rgba(0,0,0,.4);animation:rise .25s}
+.maplb-title{font-family:var(--kai);font-size:1.5rem;margin:0 2rem .7rem 0;color:var(--ver)}
+.maplb-imgwrap{border:1px solid var(--line);border-radius:12px;background:#f7f3ea;overflow:auto;max-height:72vh;text-align:center}
+.maplb-imgwrap img{max-width:100%;height:auto;vertical-align:middle}
+.maplb-card figcaption{margin:.8rem .1rem 0;font-size:.92rem;color:var(--ink2);line-height:1.75}
+.maplb-card .close{position:absolute;top:.7rem;right:.7rem}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+@media (max-width:640px){
+  .maps-wrap{padding:1rem .8rem 1rem}
+  .maps-chips{gap:.3rem;max-height:none}
+  .maps-chips button{padding:.22rem .62rem;font-size:.8rem}
+  .maps-img img{max-height:58vh}
+  .map-mini img{width:60px;height:44px}
+  .maplb-card{padding:1rem .8rem 1.1rem;border-radius:14px}
+}

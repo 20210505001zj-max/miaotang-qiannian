@@ -35,7 +35,7 @@
 
   /* ---------- stats ---------- */
   $('#stats').innerHTML = [
-    [D.eras.length, '个历史时期'], [D.systems.length, '项制度与改革'], [D.events.length, '个关键事件'], [D.figures.length, '位关键人物'], [D.quiz.length, '道测验题'], ['约4000', '年时间跨度']
+    [D.eras.length, '个历史时期'], [D.maps.length, '幅疆域地图'], [D.systems.length, '项制度与改革'], [D.events.length, '个关键事件'], [D.figures.length, '位关键人物'], [D.quiz.length, '道测验题']
   ].map(([n, t]) => `<div class="stat"><b data-n="${n}">${n}</b><span>${t}</span></div>`).join('');
   $$('.stat b').forEach(b => {
     const n = +b.dataset.n; if (!n) return; let i = 0;
@@ -148,9 +148,14 @@
       c.innerHTML = `<div class="fade-in"><div class="era-h"><h3>过渡时期</h3><span class="yrs">${fy(y)}</span></div><p>此时处于朝代更替之间（如秦亡至汉立、新莽至东汉）。可拖动游标查看前后朝代。</p></div>`;
       return;
     }
+    const eraMaps = D.maps.filter(m => m.era === e.id);
+    const mapBtns = eraMaps.length ? '<div class="era-maps">' + eraMaps.map(m =>
+      `<button type="button" class="map-mini" data-map="${m.id}"><img src="${m.thumb}" alt="${esc(m.name)}疆域图"><span>看${esc(m.name)}地图</span></button>`
+    ).join('') + '</div>' : '';
     c.innerHTML = `<div class="fade-in"><div class="era-h"><h3 style="color:${e.color}">${e.name}</h3><span class="yrs">${e.approx ? '约' : ''}${fy(e.start)} — ${fy(e.end)}</span></div>
       <div class="cap">都城：<b>${esc(e.capital)}</b></div><p>${esc(e.summary)}</p>
-      ${e.systems.length ? '<div class="tags">' + e.systems.map(s => `<button class="tag" data-sys="${s}">${SYS[s].name}</button>`).join('') + '</div>' : ''}</div>`;
+      ${e.systems.length ? '<div class="tags">' + e.systems.map(s => `<button class="tag" data-sys="${s}">${SYS[s].name}</button>`).join('') + '</div>' : ''}
+      ${mapBtns}</div>`;
   }
   function setYear(y, opts = {}) {
     year = Math.max(DOM[0], Math.min(DOM[3], Math.round(y)));
@@ -206,17 +211,129 @@
   document.addEventListener('keydown', e => {
     const tag = (e.target.tagName || '').toLowerCase();
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); return; }
-    if (e.key === 'Escape') { closeModal(); closeSearch(); return; }
+    if (e.key === 'Escape') { closeModal(); closeSearch(); closeMapLb(); return; }
     if (tag === 'input' || tag === 'select' || tag === 'textarea' || !$('#modal').hidden || !$('#search').hidden) return;
     if (e.key === '/') { e.preventDefault(); openSearch(); return; }
     const r = $('#timeline').getBoundingClientRect();
     const inView = r.top < innerHeight * 0.6 && r.bottom > innerHeight * 0.3;
+    const rm = $('#maps') && $('#maps').getBoundingClientRect();
+    const mapsInView = rm && rm.top < innerHeight * 0.65 && rm.bottom > innerHeight * 0.25;
+    if (mapsInView && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) return;
     if (!inView) return;
     if (e.key === 'ArrowRight') { e.preventDefault(); stepEvent(1); }
     if (e.key === 'ArrowLeft') { e.preventDefault(); stepEvent(-1); }
     if (e.key === ' ' && tag !== 'button') { e.preventDefault(); playing ? stopPlay() : startPlay(); }
   });
   setYear(-221, { noScroll: true, force: true });
+
+
+  /* ---------- 疆域地图 ---------- */
+  const MAPS = D.maps;
+  const CMP_MAP = { '西周': 'xizhou', '战国': 'zhanguo', '秦': 'qin', '西汉': 'xihan', '东汉': 'donghan', '魏晋南北朝': 'nanbei', '隋': 'sui', '唐': 'tang', '北宋': 'beisong', '南宋': 'nansong', '元': 'yuan', '明': 'ming', '清': 'qing' };
+  let mapIdx = MAPS.findIndex(m => m.id === 'qin');
+  if (mapIdx < 0) mapIdx = 0;
+  $('#mapRange').max = String(MAPS.length - 1);
+  $('#mapChips').innerHTML = MAPS.map((m, i) => `<button type="button" role="tab" data-mi="${i}" aria-selected="false">${esc(m.name)}</button>`).join('');
+
+  function mapCaptionHTML(m, { heading } = {}) {
+    const srcLine = m.licenseNote ? `${esc(m.licenseNote)}。` : '';
+    return `${heading ? `<h4>${esc(m.name)}疆域图</h4>` : ''}
+      <div class="kv"><b>年代：</b>${esc(m.years)}</div>
+      <div class="kv"><b>都城：</b>${esc(m.capital)}</div>
+      <div class="kv"><b>疆域要点：</b>${esc(m.extent)}</div>
+      <div class="kv"><b>地方行政：</b>${esc(m.admin)}</div>
+      <div class="maps-src">来源／许可：${esc(m.author)}，《${esc(m.imgTitle)}》（维基共享资源文件 <a href="${m.sourceUrl}" target="_blank" rel="noopener">${esc(m.sourceTitle)} ↗</a>），<a href="${m.licenseUrl}" target="_blank" rel="noopener">${esc(m.license)} ↗</a>。${srcLine}原图已压缩以便网页加载，内容未改绘。</div>`;
+  }
+  function renderMap() {
+    const m = MAPS[mapIdx]; if (!m) return;
+    $('#mapName').textContent = m.name;
+    $('#mapYears').textContent = m.years;
+    const img = $('#mapImg');
+    img.src = m.file;
+    img.alt = m.name + '疆域图：' + m.imgTitle;
+    $('#mapCap').innerHTML = mapCaptionHTML(m, { heading: true });
+    $('#mapRange').value = String(mapIdx);
+    $$('#mapChips button').forEach((b, i) => {
+      const on = i === mapIdx;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    const chip = $$('#mapChips button')[mapIdx];
+    if (chip && chip.scrollIntoView) chip.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }
+  function showMap(id, opts = {}) {
+    const i = typeof id === 'number' ? id : MAPS.findIndex(m => m.id === id);
+    if (i < 0) return;
+    mapIdx = i;
+    renderMap();
+    if (opts.scroll !== false) {
+      const el = $('#maps');
+      if (el) el.scrollIntoView({ behavior: opts.instant ? 'auto' : 'smooth', block: 'start' });
+    }
+    if (opts.hash !== false) {
+      const h = '#map-' + MAPS[mapIdx].id;
+      if (location.hash !== h) history.replaceState(null, '', h);
+    }
+  }
+  function closeMapLb() {
+    const lb = $('#mapLb');
+    if (!lb || lb.hidden) return;
+    lb.hidden = true;
+    document.body.style.overflow = '';
+  }
+  function openMapLb() {
+    const m = MAPS[mapIdx]; if (!m) return;
+    $('#mapLbTitle').textContent = m.name + ' · ' + m.imgTitle;
+    const im = $('#mapLbImg');
+    im.src = m.file;
+    im.alt = m.name + '疆域图';
+    $('#mapLbCap').innerHTML = mapCaptionHTML(m);
+    $('#mapLb').hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+  $('#mapChips').addEventListener('click', e => {
+    const b = e.target.closest('[data-mi]'); if (!b) return;
+    showMap(+b.dataset.mi, { scroll: false });
+  });
+  $('#mapRange').addEventListener('input', e => showMap(+e.target.value, { scroll: false }));
+  $('#mapPrev').addEventListener('click', () => showMap((mapIdx + MAPS.length - 1) % MAPS.length, { scroll: false }));
+  $('#mapNext').addEventListener('click', () => showMap((mapIdx + 1) % MAPS.length, { scroll: false }));
+  $('#mapOpen').addEventListener('click', openMapLb);
+  $('#mapLb').addEventListener('click', e => { if (e.target.closest('[data-maplb-close]')) closeMapLb(); });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-map]');
+    if (!b) return;
+    e.preventDefault();
+    showMap(b.dataset.map);
+  });
+  // keyboard when maps section is in view
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    if ($('#mapLb') && !$('#mapLb').hidden) {
+      e.preventDefault();
+      showMap(e.key === 'ArrowRight' ? (mapIdx + 1) % MAPS.length : (mapIdx + MAPS.length - 1) % MAPS.length, { scroll: false });
+      openMapLb();
+      return;
+    }
+    const tag = (e.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'select' || tag === 'textarea' || !$('#modal').hidden || !$('#search').hidden) return;
+    const r = $('#maps') && $('#maps').getBoundingClientRect();
+    if (!r) return;
+    const inView = r.top < innerHeight * 0.65 && r.bottom > innerHeight * 0.25;
+    if (!inView) return;
+    e.preventDefault();
+    showMap(e.key === 'ArrowRight' ? (mapIdx + 1) % MAPS.length : (mapIdx + MAPS.length - 1) % MAPS.length, { scroll: false });
+  });
+  if (location.hash.startsWith('#map-')) {
+    const id = location.hash.slice(5);
+    const hit = MAPS.findIndex(m => m.id === id);
+    showMap(hit >= 0 ? hit : mapIdx, { scroll: false, hash: false, instant: true });
+    setTimeout(() => $('#maps').scrollIntoView({ behavior: 'auto', block: 'start' }), 80);
+  } else if (location.hash === '#maps') {
+    renderMap();
+  } else {
+    renderMap();
+  }
 
   /* ---------- systems grid ---------- */
   const cats = ['全部', ...new Set(D.systems.map(s => s.cat))];
@@ -275,7 +392,8 @@
   ['#cmpA', '#cmpB'].forEach((sel, k) => { $(sel).innerHTML = dyns.map(d => `<option ${d === (k ? '明' : '秦') ? 'selected' : ''}>${d}</option>`).join(''); });
   function renderCmp() {
     const a = $('#cmpA').value, b = $('#cmpB').value, A = D.compare.rows[a], B = D.compare.rows[b];
-    let s = `<div class="h">维度</div><div class="h">${a}</div><div class="h">${b}</div>`;
+    const mapLink = name => CMP_MAP[name] ? ` <button type="button" class="map-link" data-map="${CMP_MAP[name]}">看地图</button>` : '';
+    let s = `<div class="h">维度</div><div class="h">${a}${mapLink(a)}</div><div class="h">${b}${mapLink(b)}</div>`;
     D.compare.dims.forEach((d, i) => {
       const same = A[i] === B[i];
       s += `<div class="dim">${d}</div><div class="${same ? 'same' : 'diff'} fade-in">${esc(A[i])}</div><div class="${same ? 'same' : 'diff'} fade-in">${esc(B[i])}</div>`;
@@ -477,7 +595,8 @@
     ...D.eras.map(e => ({ k: '朝代', t: e.name, d: e.summary, go: () => { setYear(e.start); $('#timeline').scrollIntoView({ behavior: 'smooth' }); } })),
     ...D.events.map(e => ({ k: '事件', t: fy(e.y), d: e.t, go: () => { setYear(e.y); $('#timeline').scrollIntoView({ behavior: 'smooth' }); } })),
     ...D.figures.map(f => ({ k: '人物', t: f.name, d: `${f.years}，${f.dyn}。${f.role}。${f.deeds}`, go: () => openSystem(f.s) })),
-    ...D.faq.map(f => ({ k: '问答', t: f.q, d: f.a, go: () => { $('#ai').scrollIntoView({ behavior: 'smooth' }); ask(f.q); } }))
+    ...D.faq.map(f => ({ k: '问答', t: f.q, d: f.a, go: () => { $('#ai').scrollIntoView({ behavior: 'smooth' }); ask(f.q); } })),
+    ...D.maps.map(m => ({ k: '地图', t: m.name + '疆域图', d: m.years + '。都城：' + m.capital + '。' + m.extent + m.admin, go: () => showMap(m.id) }))
   ];
   let sres = [], ssel = 0;
   function openSearch() { $('#search').hidden = false; $('#searchInput').value = ''; doSearch(); setTimeout(() => $('#searchInput').focus(), 20); }
@@ -507,5 +626,5 @@
   $('#searchRes').addEventListener('click', e => { const b = e.target.closest('[data-si]'); if (b) { const x = sres[+b.dataset.si]; closeSearch(); x.go(); } });
   $('#search').addEventListener('click', e => { if (e.target.closest('[data-sclose]')) closeSearch(); });
 
-  window.__app = { setYear, openSystem, ask, answer, retrieve };
+  window.__app = { setYear, openSystem, ask, answer, retrieve, showMap };
 })();

@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>庙堂千年 · 中国古代政治制度演进图谱</title>
-<meta name="description" content="交互式中国古代政治制度学习网站：从夏商周到明清，分封制、郡县制、三公九卿、科举制、三省六部制、行省制、内阁、军机处与监察制度，以及商鞅变法、王安石变法、张居正改革、土司与改土归流等，配有时间轴、结构图、朝代对比、人物志、测验与本地知识库问答。">
+<meta name="description" content="交互式中国古代政治制度学习网站：从夏商周到明清，分封制、郡县制、三公九卿、科举制、三省六部制、行省制、内阁、军机处与监察制度，以及商鞅变法、王安石变法、张居正改革、土司与改土归流等，配有时间轴、历代疆域地图、结构图、朝代对比、人物志、测验与本地知识库问答。">
 <meta name="author" content="Yulin (Johnny) Zhang">
 <meta name="copyright" content="© 2026 Yulin (Johnny) Zhang. All rights reserved.">
 <meta property="og:title" content="庙堂千年 · 中国古代政治制度演进图谱">
 <meta property="og:type" content="website">
-<meta property="og:description" content="交互式中国古代政治制度学习网站：时间轴、结构图、朝代对比、人物志、测验与本地知识库问答。作者：Yulin (Johnny) Zhang">
+<meta property="og:description" content="交互式中国古代政治制度学习网站：时间轴、历代疆域地图、结构图、朝代对比、人物志、测验与本地知识库问答。作者：Yulin (Johnny) Zhang">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='8' fill='%23b5452f'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='%23fff' font-family='serif'%3E政%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -29,6 +29,7 @@
   </a>
   <nav class="links" id="navlinks">
     <a href="#timeline">时间轴</a>
+    <a href="#maps">疆域地图</a>
     <a href="#systems">制度图鉴</a>
     <a href="#compare">朝代对比</a>
     <a href="#evolve">演变主线</a>
@@ -55,7 +56,7 @@
     <div class="hero-inner">
       <div class="hero-seal" aria-hidden="true"><span>政</span><span>制</span><span>千</span><span>年</span></div>
       <h1><span class="ink">庙堂千年</span></h1>
-      <p class="lead">从“分封天下”到“军机承旨”——用时间轴、结构图、对比工具和本地知识库问答，看懂中国古代政治制度怎样一步步演变。</p>
+      <p class="lead">从“分封天下”到“军机承旨”——用时间轴、疆域地图、结构图、对比工具和本地知识库问答，看懂中国古代政治制度怎样一步步演变。</p>
       <div class="hero-cta">
         <a class="btn primary" href="#timeline">开始探索 →</a>
         <a class="btn" href="#ai">问问 AI 史官</a>
@@ -86,14 +87,35 @@
     </div>
   </section>
 
+
+  <section id="maps" class="sec">
+    <div class="sec-head"><span class="num">贰</span><div><h2>疆域地图</h2><p>每个时期配一幅来自维基共享资源的历史疆域图（非人工智能生成）。点选朝代或拖动时间轴切换；点击图片可放大。图下注明年代、都城、疆域要点、地方行政制度，以及作者、来源与许可。</p></div></div>
+    <div class="card maps-wrap">
+      <div class="maps-chips" id="mapChips" role="tablist" aria-label="选择朝代"></div>
+      <div class="maps-ctrl">
+        <button class="icon-btn" id="mapPrev" aria-label="上一幅地图"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <div class="maps-year"><span id="mapName">秦</span><small id="mapYears">前221—前207年</small></div>
+        <button class="icon-btn" id="mapNext" aria-label="下一幅地图"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+      <input type="range" id="mapRange" min="0" max="20" value="5" aria-label="朝代时间轴">
+      <figure class="maps-stage">
+        <button type="button" class="maps-img" id="mapOpen" aria-label="放大地图">
+          <img id="mapImg" alt="秦朝疆域图" width="1400" height="1000">
+        </button>
+        <figcaption id="mapCap"></figcaption>
+      </figure>
+      <p class="hint">疆域随时期变化，各图多为某一代表性年份或综合示意；夏的精确边界无法复原，该图只对照考古遗址与文献都邑。地图作者、来源与许可见各图下方，并收入本站「资料来源」。</p>
+    </div>
+  </section>
+
   <section id="systems" class="sec">
-    <div class="sec-head"><span class="num">贰</span><div><h2>制度图鉴</h2><p>每张卡片都有：所属朝代、制度内容、设立目的、历史影响和结构示意图。点击卡片查看详情。</p></div></div>
+    <div class="sec-head"><span class="num">叁</span><div><h2>制度图鉴</h2><p>每张卡片都有：所属朝代、制度内容、设立目的、历史影响和结构示意图。点击卡片查看详情。</p></div></div>
     <div class="filters" id="filters"></div>
     <div class="sys-grid" id="sysGrid"></div>
   </section>
 
   <section id="compare" class="sec">
-    <div class="sec-head"><span class="num">叁</span><div><h2>朝代对比器</h2><p>任选两个朝代，按六个维度并排比较；不同之处会高亮。</p></div></div>
+    <div class="sec-head"><span class="num">肆</span><div><h2>朝代对比器</h2><p>任选两个朝代，按六个维度并排比较；不同之处会高亮。</p></div></div>
     <div class="card cmp">
       <div class="cmp-pick">
         <select id="cmpA" aria-label="朝代A"></select>
@@ -106,7 +128,7 @@
   </section>
 
   <section id="evolve" class="sec">
-    <div class="sec-head"><span class="num">肆</span><div><h2>演变主线：中央集权与君主专制</h2><p>两条主线贯穿两千年：中央对地方的控制越来越强，相权越来越弱、皇权越来越集中。</p></div></div>
+    <div class="sec-head"><span class="num">伍</span><div><h2>演变主线：中央集权与君主专制</h2><p>两条主线贯穿两千年：中央对地方的控制越来越强，相权越来越弱、皇权越来越集中。</p></div></div>
     <div class="evolve-grid">
       <div class="card ev-line" id="lineA"></div>
       <div class="card ev-line" id="lineB"></div>
@@ -115,12 +137,12 @@
   </section>
 
   <section id="figures" class="sec">
-    <div class="sec-head"><span class="num">伍</span><div><h2>人物志：改变制度的人</h2><p>从商鞅、秦始皇到张居正、雍正帝，看这些人物在制度变迁中做了什么；点击按钮可跳到相关制度。</p></div></div>
+    <div class="sec-head"><span class="num">陆</span><div><h2>人物志：改变制度的人</h2><p>从商鞅、秦始皇到张居正、雍正帝，看这些人物在制度变迁中做了什么；点击按钮可跳到相关制度。</p></div></div>
     <div class="fig-grid" id="figGrid"></div>
   </section>
 
   <section id="ai" class="sec">
-    <div class="sec-head"><span class="num">陆</span><div><h2>AI 史官 · 本地知识库问答</h2><p>它是运行在你浏览器里的<strong>本地检索助手</strong>：把你的问题切分成词，在本站内置的知识库里做关键词和模糊匹配，找出最相关的段落来回答。它<strong>不是联网的大模型</strong>，知识库之外的问题答不了，也不会编答案。</p></div></div>
+    <div class="sec-head"><span class="num">柒</span><div><h2>AI 史官 · 本地知识库问答</h2><p>它是运行在你浏览器里的<strong>本地检索助手</strong>：把你的问题切分成词，在本站内置的知识库里做关键词和模糊匹配，找出最相关的段落来回答。它<strong>不是联网的大模型</strong>，知识库之外的问题答不了，也不会编答案。</p></div></div>
     <div class="chat card">
       <div class="chat-head">
         <div class="avatar">史</div>
@@ -137,12 +159,12 @@
   </section>
 
   <section id="quiz" class="sec">
-    <div class="sec-head"><span class="num">柒</span><div><h2>随堂测验</h2><p>题库共 <span id="quizTotal"></span> 题，每轮随机抽 10 题，答完立即看解析；最高分保存在本机。</p></div></div>
+    <div class="sec-head"><span class="num">捌</span><div><h2>随堂测验</h2><p>题库共 <span id="quizTotal"></span> 题，每轮随机抽 10 题，答完立即看解析；最高分保存在本机。</p></div></div>
     <div class="card quiz" id="quizBox"></div>
   </section>
 
   <section id="sources" class="sec">
-    <div class="sec-head"><span class="num">捌</span><div><h2>资料来源</h2><p>本站内容依据中学历史教材的通行表述，并参考以下公开资料（链接于2026年11月28日逐条核验可访问）。如发现错误，欢迎指正。</p></div></div>
+    <div class="sec-head"><span class="num">玖</span><div><h2>资料来源</h2><p>本站内容依据中学历史教材的通行表述，并参考以下公开资料（文字来源于2026年11月28日逐条核验；疆域地图于2026年11月30日增补并核对文件说明与许可）。如发现错误，欢迎指正。</p></div></div>
     <div class="card src-list" id="srcList"></div>
   </section>
 </main>
@@ -170,6 +192,18 @@
     <div id="searchRes" class="search-res"></div>
     <div class="search-foot"><kbd>↑</kbd><kbd>↓</kbd> 选择 · <kbd>Enter</kbd> 打开 · <kbd>Esc</kbd> 关闭<span class="cr">© 2026 Yulin (Johnny) Zhang. All rights reserved.</span></div>
   </div>
+</div>
+
+
+<div class="maplb" id="mapLb" hidden>
+  <div class="modal-back" data-maplb-close></div>
+  <figure class="maplb-card" role="dialog" aria-modal="true" aria-labelledby="mapLbTitle">
+    <button class="icon-btn close" data-maplb-close aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h3 id="mapLbTitle" class="maplb-title"></h3>
+    <div class="maplb-imgwrap"><img id="mapLbImg" alt=""></div>
+    <figcaption id="mapLbCap"></figcaption>
+    <div class="m-copy">作者：Yulin (Johnny) Zhang · © 2026 Yulin (Johnny) Zhang. All rights reserved.</div>
+  </figure>
 </div>
 
 <div class="toast" id="toast"></div>
