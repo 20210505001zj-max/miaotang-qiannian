@@ -10,7 +10,18 @@
 <meta property="og:title" content="庙堂千年 · 中国古代政治制度演进图谱">
 <meta property="og:type" content="website">
 <meta property="og:description" content="交互式中国古代政治制度学习网站：时间轴、历代疆域地图、结构图、朝代对比、人物志、测验与本地知识库问答。作者：Yulin (Johnny) Zhang">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='8' fill='%23b5452f'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='%23fff' font-family='serif'%3E政%3C/text%3E%3C/svg%3E">
+<meta property="og:url" content="https://20210505001zj-max.github.io/miaotang-qiannian/">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://20210505001zj-max.github.io/miaotang-qiannian/assets/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="庙堂千年：自绘互动疆域地图与政治制度演进图谱">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="庙堂千年 · 中国古代政治制度演进图谱">
+<meta name="twitter:description" content="时间轴、自绘互动疆域地图、制度图鉴、朝代对比、人物志、测验与本地知识库问答。">
+<meta name="twitter:image" content="https://20210505001zj-max.github.io/miaotang-qiannian/assets/og-image.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -39,9 +50,9 @@
     <a href="#sources">来源</a>
   </nav>
   <div class="nav-tools">
-    <button class="icon-btn" id="searchBtn" title="搜索（Ctrl/⌘+K）" aria-label="搜索"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><kbd>⌘K</kbd></button>
+    <button class="icon-btn" id="searchBtn" title="搜索（Ctrl/⌘+K）" aria-label="搜索"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><kbd id="searchKbd">⌘K</kbd></button>
     <button class="icon-btn" id="themeBtn" title="切换宣纸 / 墨夜主题" aria-label="切换主题"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
-    <button class="icon-btn menu-btn" id="menuBtn" aria-label="菜单"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <button class="icon-btn menu-btn" id="menuBtn" aria-label="菜单" aria-expanded="false" aria-controls="navlinks"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
 </header>
 
@@ -68,7 +79,7 @@
 
   <section id="timeline" class="sec">
     <div class="sec-head"><span class="num">壹</span><div><h2>制度时间轴</h2><p>拖动游标、点击朝代，或按 <kbd>←</kbd><kbd>→</kbd> 逐个事件跳转，<kbd>空格</kbd> 自动播放。</p></div></div>
-    <div class="tl-wrap card">
+    <div class="tl-wrap card" id="tlWrap" tabindex="0">
       <div class="tl-top">
         <div class="tl-year"><span id="tlYear">前221年</span><small id="tlEraName">秦</small></div>
         <div class="tl-ctrl">
@@ -89,7 +100,7 @@
 
 
   <section id="maps" class="sec">
-    <div class="sec-head"><span class="num">贰</span><div><h2>疆域地图</h2><p>每个时期配一幅来自维基共享资源的历史疆域图（非人工智能生成）。点选朝代或拖动时间轴切换；点击图片可放大。图下注明年代、都城、疆域要点、地方行政制度，以及作者、来源与许可。</p></div></div>
+    <div class="sec-head"><span class="num">贰</span><div><h2>疆域地图</h2><p>每个时期配一幅自行绘制的互动矢量示意图：可缩放、拖动，悬停或点击政区、都城与关隘查看说明。点选朝代或拖动时间轴切换。全部标注为简体中文。疆域、政区均为约略示意，不是精确复原。</p></div></div>
     <div class="card maps-wrap">
       <div class="maps-chips" id="mapChips" role="tablist" aria-label="选择朝代"></div>
       <div class="maps-ctrl">
@@ -98,13 +109,29 @@
         <button class="icon-btn" id="mapNext" aria-label="下一幅地图"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
       </div>
       <input type="range" id="mapRange" min="0" max="20" value="5" aria-label="朝代时间轴">
-      <figure class="maps-stage">
-        <button type="button" class="maps-img" id="mapOpen" aria-label="放大地图">
-          <img id="mapImg" alt="秦朝疆域图" width="1400" height="1000">
-        </button>
+      <div class="maps-stage">
+        <div class="map-board">
+          <div class="map-stage" id="mapStage">
+            <div id="mapView">
+              <svg id="mapSvg" xmlns="http://www.w3.org/2000/svg" aria-label="互动疆域地图"></svg>
+            </div>
+            <div class="map-tooltip" id="mapTip" hidden></div>
+            <div class="map-layers" id="mapLayers"></div>
+            <div class="map-tools">
+              <button class="icon-btn" id="mapZoomIn" type="button" title="放大" aria-label="放大">+</button>
+              <button class="icon-btn" id="mapZoomOut" type="button" title="缩小" aria-label="缩小">−</button>
+              <button class="icon-btn" id="mapZoomReset" type="button" title="复位视野" aria-label="复位视野">复位</button>
+              <button class="icon-btn" id="mapFs" type="button" title="全屏" aria-label="全屏">全屏</button>
+            </div>
+            <div class="map-legend" id="mapLegend"></div>
+            <div class="map-scale" id="mapScale"></div>
+            <div class="map-badge" id="mapBadge">秦 · 前210年（示意）</div>
+          </div>
+          <aside class="map-info" id="mapInfo" hidden></aside>
+        </div>
         <figcaption id="mapCap"></figcaption>
-      </figure>
-      <p class="hint">疆域随时期变化，各图多为某一代表性年份或综合示意；夏的精确边界无法复原，该图只对照考古遗址与文献都邑。地图作者、来源与许可见各图下方，并收入本站「资料来源」。</p>
+      </div>
+      <p class="hint">各图取某一代表性年份或综合形势，边界为示意。夏的精确疆域无法复原，只标出中原活动范围与都邑、遗址。海岸线与河流依据 Natural Earth 公有领域数据；文字参考见「资料来源」。</p>
     </div>
   </section>
 
@@ -117,6 +144,11 @@
   <section id="compare" class="sec">
     <div class="sec-head"><span class="num">肆</span><div><h2>朝代对比器</h2><p>任选两个朝代，按六个维度并排比较；不同之处会高亮。</p></div></div>
     <div class="card cmp">
+      <div class="cmp-presets" id="cmpPresets">
+        <button type="button" data-ca="秦" data-cb="西汉">秦 vs 汉</button>
+        <button type="button" data-ca="唐" data-cb="北宋">唐 vs 宋</button>
+        <button type="button" data-ca="明" data-cb="清">明 vs 清</button>
+      </div>
       <div class="cmp-pick">
         <select id="cmpA" aria-label="朝代A"></select>
         <button class="icon-btn" id="cmpSwap" title="交换" aria-label="交换"><svg viewBox="0 0 24 24"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg></button>
@@ -128,7 +160,7 @@
   </section>
 
   <section id="evolve" class="sec">
-    <div class="sec-head"><span class="num">伍</span><div><h2>演变主线：中央集权与君主专制</h2><p>两条主线贯穿两千年：中央对地方的控制越来越强，相权越来越弱、皇权越来越集中。</p></div></div>
+    <div class="sec-head"><span class="num">伍</span><div><h2>演变主线：中央集权与君主专制</h2><p>两条主线贯穿秦至清两千余年：中央对地方的控制越来越强，相权越来越弱、皇权越来越集中。</p></div></div>
     <div class="evolve-grid">
       <div class="card ev-line" id="lineA"></div>
       <div class="card ev-line" id="lineB"></div>
@@ -146,11 +178,18 @@
     <div class="chat card">
       <div class="chat-head">
         <div class="avatar">史</div>
-        <div><b>AI 史官</b><small>本地知识库 · <span id="kbSize"></span> 条 · 离线可用</small></div>
+        <div><b>AI 史官</b><small>本地知识库 · <span id="kbSize">269</span> 条 · 离线可用</small></div>
         <span class="badge">非联网模型</span>
       </div>
       <div class="chat-log" id="chatLog" aria-live="polite"></div>
-      <div class="chips" id="chips"></div>
+      <div class="chips" id="chips">
+        <button type="button" data-ask="三省六部制怎么分权？">三省六部制怎么分权？</button>
+        <button type="button" data-ask="分封制和郡县制的区别">分封制和郡县制的区别</button>
+        <button type="button" data-ask="军机处为何标志君主专制顶峰">军机处为何标志君主专制顶峰</button>
+        <button type="button" data-ask="科举制和九品中正制有什么区别？">科举制和九品中正制有什么区别？</button>
+        <button type="button" data-ask="推恩令是什么？">推恩令是什么？</button>
+        <button type="button" data-ask="秦始皇和汉武帝">秦始皇和汉武帝</button>
+      </div>
       <form class="chat-input" id="chatForm">
         <input id="chatInput" autocomplete="off" placeholder="例如：朱元璋为什么废丞相？ / 科举和九品中正制有什么区别？" aria-label="提问">
         <button class="btn primary" type="submit">提问</button>
@@ -159,12 +198,12 @@
   </section>
 
   <section id="quiz" class="sec">
-    <div class="sec-head"><span class="num">捌</span><div><h2>随堂测验</h2><p>题库共 <span id="quizTotal"></span> 题，每轮随机抽 10 题，答完立即看解析；最高分保存在本机。</p></div></div>
+    <div class="sec-head"><span class="num">捌</span><div><h2>随堂测验</h2><p>题库共 <span id="quizTotal">70</span> 题，每轮随机抽 10 题，答完立即看解析；最高分保存在本机。</p></div></div>
     <div class="card quiz" id="quizBox"></div>
   </section>
 
   <section id="sources" class="sec">
-    <div class="sec-head"><span class="num">玖</span><div><h2>资料来源</h2><p>本站内容依据中学历史教材的通行表述，并参考以下公开资料（文字来源于2026年11月28日逐条核验；疆域地图于2026年11月30日增补并核对文件说明与许可）。如发现错误，欢迎指正。</p></div></div>
+    <div class="sec-head"><span class="num">玖</span><div><h2>资料来源</h2><p>本站内容依据中学历史教材的通行表述，并参考以下公开资料（文字来源于2026年11月28日逐条核验；互动疆域地图于2026年11月30日改为自行绘制的示意图）。如发现错误，欢迎指正。</p></div></div>
     <div class="card src-list" id="srcList"></div>
   </section>
 </main>
@@ -173,7 +212,7 @@
   <div class="seal-mini big">庙堂</div>
   <p>庙堂千年 · 中国古代政治制度演进图谱 —— 纯静态网页，可离线打开。年代与制度为教学概括，复杂细节请以学术著作为准。</p>
   <p class="copy"><b>作者：Yulin (Johnny) Zhang</b><br>© 2026 Yulin (Johnny) Zhang. All rights reserved.</p>
-  <p class="copy-sub">本站引用的史料与图表说明均注明来源；版权保留，未经许可请勿转载或用于商业用途。</p>
+  <p class="copy-sub">本站原创的文字、代码、互动地图与视觉设计，版权归作者所有，未经许可请勿转载或用于商业用途。地图中的海岸线、河流、湖泊依据 Natural Earth 公有领域数据绘制；各时期疆域为示意图，不是精确复原。</p>
 </footer>
 
 <div class="modal" id="modal" hidden>
@@ -181,7 +220,6 @@
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="mTitle">
     <button class="icon-btn close" data-close aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div id="modalBody"></div>
-    <div class="m-copy">作者：Yulin (Johnny) Zhang · © 2026 Yulin (Johnny) Zhang. All rights reserved.</div>
   </div>
 </div>
 
@@ -190,24 +228,17 @@
   <div class="search-card">
     <input id="searchInput" placeholder="搜索制度、朝代、事件、人物……" autocomplete="off" aria-label="搜索">
     <div id="searchRes" class="search-res"></div>
-    <div class="search-foot"><kbd>↑</kbd><kbd>↓</kbd> 选择 · <kbd>Enter</kbd> 打开 · <kbd>Esc</kbd> 关闭<span class="cr">© 2026 Yulin (Johnny) Zhang. All rights reserved.</span></div>
+    <div class="search-foot"><kbd>↑</kbd><kbd>↓</kbd> 选择 · <kbd>Enter</kbd> 打开 · <kbd>Esc</kbd> 关闭</div>
   </div>
 </div>
 
 
-<div class="maplb" id="mapLb" hidden>
-  <div class="modal-back" data-maplb-close></div>
-  <figure class="maplb-card" role="dialog" aria-modal="true" aria-labelledby="mapLbTitle">
-    <button class="icon-btn close" data-maplb-close aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <h3 id="mapLbTitle" class="maplb-title"></h3>
-    <div class="maplb-imgwrap"><img id="mapLbImg" alt=""></div>
-    <figcaption id="mapLbCap"></figcaption>
-    <div class="m-copy">作者：Yulin (Johnny) Zhang · © 2026 Yulin (Johnny) Zhang. All rights reserved.</div>
-  </figure>
-</div>
 
 <div class="toast" id="toast"></div>
 <script src="assets/data.js"></script>
+<script src="assets/geo/mapdata.js"></script>
+<script src="assets/vendor/d3.min.js"></script>
+<script src="assets/map.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>

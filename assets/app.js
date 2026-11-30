@@ -22,13 +22,35 @@
     store.set('theme', root.dataset.theme);
     toast(root.dataset.theme === 'dark' ? '已切换：墨夜' : '已切换：宣纸');
   });
-  $('#menuBtn').addEventListener('click', () => $('#navlinks').classList.toggle('open'));
-  $$('#navlinks a').forEach(a => a.addEventListener('click', () => $('#navlinks').classList.remove('open')));
+  const menuBtn = $('#menuBtn');
+  const navlinks = $('#navlinks');
+  function setMenu(open) {
+    navlinks.classList.toggle('open', open);
+    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  menuBtn.addEventListener('click', () => setMenu(!navlinks.classList.contains('open')));
+  $$('#navlinks a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('click', e => {
+    if (navlinks.classList.contains('open') && !e.target.closest('#nav')) setMenu(false);
+  });
+  // OS-aware shortcut badge
+  const mac = /Mac|iPhone|iPad|iPod/.test(navigator.platform || '') || (navigator.userAgentData && navigator.userAgentData.platform === 'macOS');
+  const kbd = $('#searchKbd');
+  if (kbd) kbd.textContent = mac ? '⌘K' : 'Ctrl K';
+  $('#searchBtn').title = mac ? '搜索（⌘K）' : '搜索（Ctrl K）';
+  // scroll-spy: only one active section
+  const secs = $$('section.sec');
+  const nlinks = $$('#navlinks a');
+  let spyRaf = 0;
+  function spy() {
+    spyRaf = 0;
+    let cur = secs[0];
+    secs.forEach(s => { if (s.getBoundingClientRect().top <= innerHeight * 0.32) cur = s; });
+    nlinks.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + (cur && cur.id)));
+  }
+  document.addEventListener('scroll', () => { if (!spyRaf) spyRaf = requestAnimationFrame(spy); }, { passive: true });
+  spy();
   if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(es => es.forEach(e => {
-      if (e.isIntersecting) $$('#navlinks a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
-    }), { rootMargin: '-45% 0px -50% 0px' });
-    $$('section.sec').forEach(s => io.observe(s));
     const rv = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rv.unobserve(e.target); } }), { threshold: .08 });
     $$('.sec-head, .card').forEach(el => { el.classList.add('reveal'); rv.observe(el); });
   }
@@ -122,6 +144,15 @@
     const label = w > 40 ? e.name : (w > 16 ? e.name[0] : '');
     h += `<g class="era" data-era="${e.id}"><title>${e.name}（${fy(e.start)}—${fy(e.end)}）</title><rect x="${x1}" y="${ERA_Y}" width="${w}" height="${ERA_H}" rx="4" fill="${e.color}"/><text x="${x1 + w / 2}" y="${ERA_Y + 23}" text-anchor="middle" style="font-size:${w > 40 ? 15 : 12}px">${label}</text></g>`;
   });
+  (function axisBreak() {
+    const xb = xOf(-221), y1 = ERA_Y - 4, y2 = TH - 6;
+    let d1 = `M${xb - 7} ${y1}`, d2 = `M${xb + 7} ${y1}`;
+    for (let y = y1; y < y2; y += 9) { d1 += ` l8 4.5 l-8 4.5`; d2 += ` l8 4.5 l-8 4.5`; }
+    h += `<g class="axis-break" aria-label="前221年以前的时间段已压缩显示">
+      <path d="${d1}"/><path d="${d2}"/>
+      <text x="${xb + 16}" y="${ERA_Y + ERA_H + 30}" >前221年以前已压缩</text>
+    </g>`;
+  })();
   h += `<text class="lane-label" x="6" y="${ERA_Y + 22}">朝代</text>`;
   D.lanes.forEach((l, i) => {
     const y = LANE_Y + i * LANE_H;
@@ -208,21 +239,36 @@
   function startPlay() { if (year >= DOM[3]) setYear(DOM[0]); playing = true; last = 0; $('#playIcon').innerHTML = '<path d="M7 5h3v14H7zM14 5h3v14h-3z"/>'; raf = requestAnimationFrame(tick); }
   function stopPlay() { playing = false; cancelAnimationFrame(raf); $('#playIcon').innerHTML = '<path d="M8 5l11 7-11 7z"/>'; }
   $('#tlPlay').addEventListener('click', () => (playing ? stopPlay() : startPlay()));
+  function isTypingTarget(el) {
+    if (!el || el === document.body) return false;
+    const tag = (el.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return true;
+    if (el.isContentEditable || (el.closest && el.closest('[contenteditable="true"]'))) return true;
+    return false;
+  }
+  function searchOpen() { return $('#search') && !$('#search').hidden; }
+  const tlWrap = $('#tlWrap');
+  if (tlWrap) tlWrap.addEventListener('mousedown', e => { if (!isTypingTarget(e.target)) tlWrap.focus({ preventScroll: true }); });
   document.addEventListener('keydown', e => {
-    const tag = (e.target.tagName || '').toLowerCase();
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); return; }
     if (e.key === 'Escape') { closeModal(); closeSearch(); closeMapLb(); return; }
-    if (tag === 'input' || tag === 'select' || tag === 'textarea' || !$('#modal').hidden || !$('#search').hidden) return;
+    if (isTypingTarget(e.target) || searchOpen() || ($('#modal') && !$('#modal').hidden)) return;
     if (e.key === '/') { e.preventDefault(); openSearch(); return; }
     const r = $('#timeline').getBoundingClientRect();
     const inView = r.top < innerHeight * 0.6 && r.bottom > innerHeight * 0.3;
     const rm = $('#maps') && $('#maps').getBoundingClientRect();
     const mapsInView = rm && rm.top < innerHeight * 0.65 && rm.bottom > innerHeight * 0.25;
     if (mapsInView && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) return;
-    if (!inView) return;
-    if (e.key === 'ArrowRight') { e.preventDefault(); stepEvent(1); }
-    if (e.key === 'ArrowLeft') { e.preventDefault(); stepEvent(-1); }
-    if (e.key === ' ' && tag !== 'button') { e.preventDefault(); playing ? stopPlay() : startPlay(); }
+    if (e.key === 'ArrowRight' && inView) { e.preventDefault(); stepEvent(1); }
+    if (e.key === 'ArrowLeft' && inView) { e.preventDefault(); stepEvent(-1); }
+    // 空格只在时间轴容器真正聚焦时播放，避免打断页面滚动或输入
+    if ((e.key === ' ' || e.code === 'Space') && e.target !== document.body) {
+      const wrap = $('#tlWrap') || $('#timeline');
+      if (wrap && wrap.contains(e.target) && (e.target.tagName || '').toLowerCase() !== 'button' && (e.target.tagName || '').toLowerCase() !== 'input') {
+        e.preventDefault();
+        playing ? stopPlay() : startPlay();
+      }
+    }
   });
   setYear(-221, { noScroll: true, force: true });
 
@@ -236,21 +282,19 @@
   $('#mapChips').innerHTML = MAPS.map((m, i) => `<button type="button" role="tab" data-mi="${i}" aria-selected="false">${esc(m.name)}</button>`).join('');
 
   function mapCaptionHTML(m, { heading } = {}) {
-    const srcLine = m.licenseNote ? `${esc(m.licenseNote)}。` : '';
-    return `${heading ? `<h4>${esc(m.name)}疆域图</h4>` : ''}
-      <div class="kv"><b>年代：</b>${esc(m.years)}</div>
+    return `${heading ? `<h4>${esc(m.name)}疆域示意图</h4>` : ''}
+      <div class="kv"><b>示意年代：</b>${esc(m.yearLabel || m.years)}</div>
+      <div class="kv"><b>起止：</b>${esc(m.years)}</div>
       <div class="kv"><b>都城：</b>${esc(m.capital)}</div>
       <div class="kv"><b>疆域要点：</b>${esc(m.extent)}</div>
       <div class="kv"><b>地方行政：</b>${esc(m.admin)}</div>
-      <div class="maps-src">来源／许可：${esc(m.author)}，《${esc(m.imgTitle)}》（维基共享资源文件 <a href="${m.sourceUrl}" target="_blank" rel="noopener">${esc(m.sourceTitle)} ↗</a>），<a href="${m.licenseUrl}" target="_blank" rel="noopener">${esc(m.license)} ↗</a>。${srcLine}原图已压缩以便网页加载，内容未改绘。</div>`;
+      <div class="maps-src">本图为据公开史料自行绘制的互动示意图，边界、政区与地点均为约略示意，并非精确复原。海岸线、河流、湖泊依据 Natural Earth 公有领域数据简化绘制。文字上参考谭其骧主编《中国历史地图集》的年代与政区设置，但没有描摹或翻绘该图集原图。</div>`;
   }
   function renderMap() {
     const m = MAPS[mapIdx]; if (!m) return;
     $('#mapName').textContent = m.name;
     $('#mapYears').textContent = m.years;
-    const img = $('#mapImg');
-    img.src = m.file;
-    img.alt = m.name + '疆域图：' + m.imgTitle;
+    if (window.MapEngine) MapEngine.show(m.id);
     $('#mapCap').innerHTML = mapCaptionHTML(m, { heading: true });
     $('#mapRange').value = String(mapIdx);
     $$('#mapChips button').forEach((b, i) => {
@@ -276,21 +320,10 @@
     }
   }
   function closeMapLb() {
-    const lb = $('#mapLb');
-    if (!lb || lb.hidden) return;
-    lb.hidden = true;
-    document.body.style.overflow = '';
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   }
-  function openMapLb() {
-    const m = MAPS[mapIdx]; if (!m) return;
-    $('#mapLbTitle').textContent = m.name + ' · ' + m.imgTitle;
-    const im = $('#mapLbImg');
-    im.src = m.file;
-    im.alt = m.name + '疆域图';
-    $('#mapLbCap').innerHTML = mapCaptionHTML(m);
-    $('#mapLb').hidden = false;
-    document.body.style.overflow = 'hidden';
-  }
+  if (window.MapEngine) MapEngine.init();
+  window.showMap = showMap;
   $('#mapChips').addEventListener('click', e => {
     const b = e.target.closest('[data-mi]'); if (!b) return;
     showMap(+b.dataset.mi, { scroll: false });
@@ -298,29 +331,19 @@
   $('#mapRange').addEventListener('input', e => showMap(+e.target.value, { scroll: false }));
   $('#mapPrev').addEventListener('click', () => showMap((mapIdx + MAPS.length - 1) % MAPS.length, { scroll: false }));
   $('#mapNext').addEventListener('click', () => showMap((mapIdx + 1) % MAPS.length, { scroll: false }));
-  $('#mapOpen').addEventListener('click', openMapLb);
-  $('#mapLb').addEventListener('click', e => { if (e.target.closest('[data-maplb-close]')) closeMapLb(); });
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-map]');
     if (!b) return;
     e.preventDefault();
     showMap(b.dataset.map);
   });
-  // keyboard when maps section is in view
   document.addEventListener('keydown', e => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    if ($('#mapLb') && !$('#mapLb').hidden) {
-      e.preventDefault();
-      showMap(e.key === 'ArrowRight' ? (mapIdx + 1) % MAPS.length : (mapIdx + MAPS.length - 1) % MAPS.length, { scroll: false });
-      openMapLb();
-      return;
-    }
-    const tag = (e.target.tagName || '').toLowerCase();
-    if (tag === 'input' || tag === 'select' || tag === 'textarea' || !$('#modal').hidden || !$('#search').hidden) return;
+    if (isTypingTarget(e.target) || searchOpen() || ($('#modal') && !$('#modal').hidden)) return;
+    const fs = document.fullscreenElement;
     const r = $('#maps') && $('#maps').getBoundingClientRect();
-    if (!r) return;
-    const inView = r.top < innerHeight * 0.65 && r.bottom > innerHeight * 0.25;
-    if (!inView) return;
+    const inView = r && r.top < innerHeight * 0.65 && r.bottom > innerHeight * 0.25;
+    if (!fs && !inView) return;
     e.preventDefault();
     showMap(e.key === 'ArrowRight' ? (mapIdx + 1) % MAPS.length : (mapIdx + MAPS.length - 1) % MAPS.length, { scroll: false });
   });
@@ -329,8 +352,6 @@
     const hit = MAPS.findIndex(m => m.id === id);
     showMap(hit >= 0 ? hit : mapIdx, { scroll: false, hash: false, instant: true });
     setTimeout(() => $('#maps').scrollIntoView({ behavior: 'auto', block: 'start' }), 80);
-  } else if (location.hash === '#maps') {
-    renderMap();
   } else {
     renderMap();
   }
@@ -402,6 +423,18 @@
   }
   $('#cmpA').addEventListener('change', renderCmp); $('#cmpB').addEventListener('change', renderCmp);
   $('#cmpSwap').addEventListener('click', () => { const t = $('#cmpA').value; $('#cmpA').value = $('#cmpB').value; $('#cmpB').value = t; renderCmp(); });
+  const presets = $('#cmpPresets');
+  if (presets) {
+    const mark = () => $$('#cmpPresets button').forEach(b => b.classList.toggle('on', b.dataset.ca === $('#cmpA').value && b.dataset.cb === $('#cmpB').value));
+    presets.addEventListener('click', e => {
+      const b = e.target.closest('[data-ca]'); if (!b) return;
+      $('#cmpA').value = b.dataset.ca; $('#cmpB').value = b.dataset.cb; renderCmp(); mark();
+    });
+    const _rc = renderCmp;
+    // mark after each render
+    mark();
+    $('#cmpA').addEventListener('change', mark); $('#cmpB').addEventListener('change', mark);
+  }
   renderCmp();
 
   /* ---------- evolve lines ---------- */
@@ -436,6 +469,33 @@
   /* ---------- AI 史官：本地检索 ---------- */
   const ALIAS = { '三省': 'sansheng', '六部': 'sansheng', '中书省': 'sansheng', '门下省': 'sansheng', '尚书省': 'sansheng', '科举': 'keju', '考试': 'keju', '进士': 'keju', '九品': 'jiupin', '中正': 'jiupin', '孝廉': 'chaju', '察举': 'chaju', '郡县': 'junxian', '分封': 'fenfeng', '诸侯': 'fenfeng', '宗法': 'zongfa', '嫡长子': 'zongfa', '大宗': 'zongfa', '三公': 'sangong', '九卿': 'sangong', '丞相': 'sangong', '御史': 'jiancha', '都察院': 'jiancha', '御史台': 'jiancha', '监察': 'jiancha', '行省': 'xingsheng', '腹里': 'xingsheng', '内阁': 'neige', '大学士': 'neige', '军机': 'junjichu', '军机大臣': 'junjichu', '二府': 'ersong', '三司使': 'ersong', '枢密院': 'ersong', '中书门下': 'ersong', '君主专制': 'jiquan', '中央集权': 'jiquan', '专制': 'jiquan', '集权': 'jiquan', '商鞅': 'shangyang', '军功爵': 'shangyang', '皇帝制度': 'huangdi', '郡国并行': 'junguo', '推恩令': 'junguo', '七国之乱': 'junguo', '中朝': 'zhongchao', '尚书台': 'zhongchao', '孝文帝': 'xiaowendi', '均田制': 'xiaowendi', '节度使': 'fanzhen', '藩镇': 'fanzhen', '通判': 'songdifang', '知州': 'songdifang', '王安石': 'wanganshi', '熙宁变法': 'wanganshi', '青苗法': 'wanganshi', '土司': 'tusi', '改土归流': 'tusi', '锦衣卫': 'changwei', '东厂': 'changwei', '厂卫': 'changwei', '张居正': 'zhangjuzheng', '一条鞭法': 'zhangjuzheng', '考成法': 'zhangjuzheng', '密折': 'zouzhe', '奏折': 'zouzhe', '廷寄': 'zouzhe', '总督': 'dufu', '巡抚': 'dufu', '督抚': 'dufu' };
   const STOP = /(请问|请|告诉我|一下|关于|的|了|吗|呢|吧|啊|呀|是什么|什么是|什么|怎么样|怎么|如何|为什么|为何|哪些|哪个|哪位|哪年|有没有|有哪些|介绍|讲讲|说说|解释|简单|主要|内容|一个|这个|那个|和|与|跟|及|还有|是|有|在|对|中国|古代|我|你|？|\?|，|。|！|、|\s)/g;
+  const SYN = {
+    '嬴政': ['秦始皇', '秦王政'], '秦始皇': ['嬴政', '秦王政'], '秦王政': ['秦始皇', '嬴政'],
+    '刘彻': ['汉武帝'], '汉武帝': ['刘彻'],
+    '刘邦': ['汉高祖', '汉高帝'], '汉高祖': ['刘邦'], '汉高帝': ['刘邦'],
+    '刘秀': ['汉光武帝', '光武帝'], '汉光武帝': ['刘秀'], '光武帝': ['刘秀'],
+    '李世民': ['唐太宗'], '唐太宗': ['李世民'],
+    '武则天': ['武曌', '武后'], '武曌': ['武则天'], '武后': ['武则天'],
+    '赵匡胤': ['宋太祖'], '宋太祖': ['赵匡胤'],
+    '朱元璋': ['明太祖', '洪武帝'], '明太祖': ['朱元璋'],
+    '朱棣': ['明成祖', '永乐帝'], '明成祖': ['朱棣'],
+    '胤禛': ['雍正帝', '雍正', '清世宗'], '雍正': ['胤禛', '雍正帝'], '雍正帝': ['胤禛'],
+    '玄烨': ['康熙帝', '康熙', '清圣祖'], '康熙': ['玄烨', '康熙帝'], '康熙帝': ['玄烨'],
+    '弘历': ['乾隆帝', '乾隆', '清高宗'], '乾隆': ['弘历', '乾隆帝'],
+    '忽必烈': ['元世祖'], '元世祖': ['忽必烈'],
+    '铁木真': ['成吉思汗'], '成吉思汗': ['铁木真'],
+    '杨坚': ['隋文帝'], '隋文帝': ['杨坚'],
+    '元宏': ['孝文帝', '北魏孝文帝'], '孝文帝': ['元宏', '北魏孝文帝'],
+    '察举': ['科举', '孝廉', '乡举里选'], '科举': ['察举', '进士科', '贡举'],
+    '郡县制': ['分封制'], '分封制': ['郡县制']
+  };
+  function expandQuery(q) {
+    let s = q;
+    Object.keys(SYN).forEach(k => {
+      if (s.includes(k)) SYN[k].forEach(x => { if (!s.includes(x)) s += ' ' + x; });
+    });
+    return s;
+  }
   const docs = [];
   D.systems.forEach(s => {
     const base = s.name.replace(/（.*?）/g, '');
@@ -462,7 +522,7 @@
   const dynNames = Object.keys(D.compare.rows).concat(['汉朝', '宋朝', '唐朝', '明朝', '清朝', '秦朝', '元朝', '隋朝']);
 
   function retrieve(q) {
-    const raw = q.trim();
+    const raw = expandQuery(q.trim());
     let rest = raw; const terms = [];
     allKeys.forEach(k => { if (k.length >= 2 && rest.includes(k)) { terms.push(k); rest = rest.split(k).join(' '); } });
     const residue = rest.replace(STOP, ' ');
@@ -538,8 +598,8 @@
     }, 450 + Math.random() * 350);
   }
   addMsg('bot', '<div class="q">你好，我是 AI 史官</div><p>我会在本站内置的知识库里检索答案：制度是什么、为什么设立、有什么影响、两种制度或两个朝代有何区别，都可以问。我是本地检索助手，不是联网大模型，答不上来的会直接告诉你。</p>');
-  const sugg = ['三省六部制是什么？', '朱元璋为什么废丞相？', '科举制和九品中正制有什么区别？', '军机处有什么影响？', '唐朝和宋朝对比', '什么是推恩令？', '票拟和批红是什么？', '古代政治制度演变有什么规律？', '王安石变法有哪些新法？', '张居正改革做了什么？', '什么是改土归流？', '密折和廷寄是什么？'];
-  $('#chips').innerHTML = sugg.map(s => `<button data-ask="${s}">${s}</button>`).join('');
+  const sugg = ['三省六部制怎么分权？', '分封制和郡县制的区别', '军机处为何标志君主专制顶峰', '科举制和九品中正制有什么区别？', '推恩令是什么？', '秦始皇和汉武帝'];
+  $('#chips').innerHTML = sugg.map(s => `<button type="button" data-ask="${s}">${s}</button>`).join('');
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-ask]'); if (b) { ask(b.dataset.ask); return; }
     const g = e.target.closest('[data-era-go]');
@@ -548,25 +608,36 @@
   $('#chatForm').addEventListener('submit', e => { e.preventDefault(); const v = $('#chatInput').value; $('#chatInput').value = ''; ask(v); });
 
   /* ---------- quiz ---------- */
-  let Q = null;
+  let Q = null, lastMissed = [];
   function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-  function newQuiz() {
-    Q = { list: shuffle(D.quiz).slice(0, 10).map(q => { const order = shuffle(q.o.map((_, i) => i)); return { ...q, order }; }), i: 0, score: 0, answered: false, wrong: [] };
+  function deal(list) { return list.map(q => { const order = shuffle(q.o.map((_, i) => i)); return { ...q, order }; }); }
+  function newQuiz(fromWrong) {
+    const source = fromWrong && lastMissed.length ? lastMissed : shuffle(D.quiz).slice(0, 10);
+    Q = { list: deal(source), i: 0, score: 0, answered: false, wrong: [], missed: [], retry: !!(fromWrong && lastMissed.length) };
     renderQ();
   }
   function renderQ() {
     const box = $('#quizBox');
-    if (Q.i >= Q.list.length) {
-      const best = Math.max(store.get('best', 0), Q.score); store.set('best', best);
-      const verdict = Q.score >= 9 ? '状元及第' : Q.score >= 7 ? '金榜题名' : Q.score >= 5 ? '中举有望' : '再接再厉';
-      box.innerHTML = `<div class="q-result fade-in"><div class="score">${Q.score}<small style="font-size:1.5rem"> / 10</small></div><div class="stamp">${verdict}</div><p>本机最高分：${best} / 10</p>
+    const total = Q.list.length;
+    if (Q.i >= total) {
+      if (!Q.retry) { const best = Math.max(store.get('best', 0), Q.score); store.set('best', best); }
+      const best = store.get('best', 0);
+      const ratio = total ? Q.score / total : 0;
+      const verdict = ratio >= 0.9 ? '状元及第' : ratio >= 0.7 ? '金榜题名' : ratio >= 0.5 ? '中举有望' : '再接再厉';
+      lastMissed = Q.missed.slice();
+      box.innerHTML = `<div class="q-result fade-in"><div class="score">${Q.score}<small style="font-size:1.5rem"> / ${total}</small></div><div class="stamp">${verdict}</div><p>本机最高分：${best} / 10</p>
         ${Q.wrong.length ? `<p>建议复习：${[...new Set(Q.wrong)].map(s => `<button class="tag" data-sys="${s}">${SYS[s].name}</button>`).join(' ')}</p>` : '<p>全部答对，厉害！</p>'}
-        <div class="q-actions" style="justify-content:center"><button class="btn primary" id="qAgain">再来一轮</button></div></div>`;
-      $('#qAgain').onclick = newQuiz; return;
+        <div class="q-actions" style="justify-content:center;flex-wrap:wrap;gap:.5rem">
+          <button class="btn primary" id="qAgain">再来一轮</button>
+          ${lastMissed.length ? '<button class="btn" id="qRetry">重练错题</button>' : ''}
+        </div></div>`;
+      $('#qAgain').onclick = () => newQuiz(false);
+      const rq = $('#qRetry'); if (rq) rq.onclick = () => newQuiz(true);
+      return;
     }
     const q = Q.list[Q.i];
-    box.innerHTML = `<div class="fade-in"><div class="q-prog"><i style="width:${Q.i * 10}%"></i></div>
-      <div class="q-meta"><span>第 ${Q.i + 1} / 10 题</span><span>得分 ${Q.score}</span></div>
+    box.innerHTML = `<div class="fade-in"><div class="q-prog"><i style="width:${(Q.i / total) * 100}%"></i></div>
+      <div class="q-meta"><span>第 ${Q.i + 1} / ${total} 题${Q.retry ? '（错题重练）' : ''}</span><span>得分 ${Q.score}</span></div>
       <div class="q-text">${esc(q.q)}</div>
       <div class="q-opts">${q.order.map(k => `<button data-k="${k}">${'ABCD'[q.order.indexOf(k)]}. ${esc(q.o[k])}</button>`).join('')}</div>
       <div id="qExp"></div></div>`;
@@ -574,11 +645,11 @@
     $$('.q-opts button', box).forEach(b => b.addEventListener('click', () => {
       if (Q.answered) return; Q.answered = true;
       const k = +b.dataset.k, ok = k === q.a;
-      if (ok) Q.score++; else Q.wrong.push(q.s);
+      if (ok) Q.score++; else { Q.wrong.push(q.s); Q.missed.push(q); }
       $$('.q-opts button', box).forEach(x => { x.disabled = true; if (+x.dataset.k === q.a) x.classList.add('ok'); });
       if (!ok) b.classList.add('bad');
       $('#qExp').innerHTML = `<div class="q-exp fade-in"><b>${ok ? '✓ 回答正确' : '✗ 回答错误'}</b>　${esc(q.e)}</div>
-        <div class="q-actions"><button class="btn primary" id="qNext">${Q.i === 9 ? '查看成绩' : '下一题 →'}</button><button class="btn" data-sys="${q.s}">查看相关制度</button></div>`;
+        <div class="q-actions"><button class="btn primary" id="qNext">${Q.i === total - 1 ? '查看成绩' : '下一题 →'}</button><button class="btn" data-sys="${q.s}">查看相关制度</button></div>`;
       $('#qNext').onclick = () => { Q.i++; renderQ(); };
     }));
   }
