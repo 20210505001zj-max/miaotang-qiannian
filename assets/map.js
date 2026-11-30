@@ -28,6 +28,38 @@
     return MUTED[i % MUTED.length];
   }
 
+  const TWO_PI = Math.PI * 2;
+  // d3-geo treats clockwise exteriors as the filled interior. Counterclockwise
+  // rings invert (geoArea > 2π) and paint the clip extent. Rewind as needed.
+  function rewindGeom(geom) {
+    if (!geom) return geom;
+    const polys = geom.type === 'Polygon' ? [geom.coordinates]
+      : geom.type === 'MultiPolygon' ? geom.coordinates
+      : null;
+    if (!polys) return geom;
+    const fixed = polys.map(rings => {
+      if (!rings || !rings.length) return rings;
+      return rings.map((ring, i) => {
+        const a = d3.geoArea({ type: 'Polygon', coordinates: [ring] });
+        const ok = i === 0 ? a < TWO_PI : a > TWO_PI;
+        return ok ? ring : ring.slice().reverse();
+      });
+    });
+    return geom.type === 'Polygon'
+      ? { type: 'Polygon', coordinates: fixed[0] }
+      : { type: 'MultiPolygon', coordinates: fixed };
+  }
+  function saneGeom(geom) {
+    if (!geom) return null;
+    const g = rewindGeom(geom);
+    try {
+      if (d3.geoArea({ type: 'Feature', geometry: g }) > TWO_PI) return null;
+    } catch (e) {
+      return null;
+    }
+    return g;
+  }
+
   function size() {
     const el = $('#mapView');
     if (!el) return;
@@ -136,17 +168,20 @@
     pathGen = d3.geoPath(projection);
 
     gLand.selectAll('*').remove();
-    if (data.land) {
-      gLand.append('path').datum(data.land).attr('d', pathGen).attr('class', 'map-land');
+    const land = saneGeom(data.land);
+    if (land) {
+      gLand.append('path').datum(land).attr('d', pathGen).attr('class', 'map-land');
     }
 
     gLakes.selectAll('*').remove();
     const lakes = (data.lakes || []).concat(data.lakesOther ? [{ name: '', geometry: data.lakesOther }] : []);
     lakes.forEach(lk => {
-      const p = gLakes.append('path').datum(lk.geometry).attr('d', pathGen).attr('class', 'map-lake');
+      const g = saneGeom(lk.geometry);
+      if (!g) return;
+      const p = gLakes.append('path').datum(g).attr('d', pathGen).attr('class', 'map-lake');
       if (lk.name) {
         p.append('title').text(lk.name);
-        const c = d3.geoCentroid(lk.geometry);
+        const c = d3.geoCentroid(g);
         const xy = projection(c);
         if (xy) {
           gLakes.append('text').attr('class', 'map-lake-label').attr('x', xy[0]).attr('y', xy[1]).text(lk.name);
@@ -160,9 +195,11 @@
       if (u.kind === 'neighbor' && !layers.neighbors) return;
       const fill = unitFill(u, currentId, i);
       const cls = 'map-unit kind-' + u.kind + (hoverId === 'u:' + u.id ? ' is-hover' : '');
+      const ug = saneGeom(u.geometry);
+      if (!ug) return;
       const node = gUnits.append('path')
-        .datum(u)
-        .attr('d', pathGen(u.geometry))
+        .datum(Object.assign({}, u, { geometry: ug }))
+        .attr('d', pathGen(ug))
         .attr('class', cls)
         .attr('fill', fill)
         .attr('data-id', u.id);
@@ -188,8 +225,10 @@
     gDiv.selectAll('*').remove();
     if (layers.divisions && period.divisions) {
       period.divisions.forEach(d => {
-        gDiv.append('path').datum(d)
-          .attr('d', pathGen(d.geometry))
+        const dg = saneGeom(d.geometry);
+        if (!dg) return;
+        gDiv.append('path').datum(Object.assign({}, d, { geometry: dg }))
+          .attr('d', pathGen(dg))
           .attr('class', 'map-div')
           .on('pointerenter', function (ev) {
             d3.select(this).classed('is-hover', true);
@@ -363,6 +402,7 @@
     pathGen = d3.geoPath(projection);
     zoom = d3.zoom().scaleExtent([1, 14]).on('zoom', ev => {
       gRoot.attr('transform', ev.transform);
+      gRoot.classed('is-zoomed', ev.transform.k >= 1.35);
     });
     svg.call(zoom);
     svg.on('click', () => { selected = null; drawHighlight(); hideTip(); const p = $('#mapInfo'); if (p) p.hidden = true; });

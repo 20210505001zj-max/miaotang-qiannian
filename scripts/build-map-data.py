@@ -25,7 +25,7 @@ from shapely.geometry import (
     mapping,
     shape,
 )
-from shapely.ops import linemerge, unary_union
+from shapely.ops import linemerge, orient, unary_union
 from shapely import simplify
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -95,9 +95,13 @@ def river_label(p):
 
 LAKE_KEYS = [
     ("qinghai", "青海湖"), ("tongting", "洞庭湖"), ("dongting", "洞庭湖"),
-    ("poyang", "鄱阳湖"), ("tai", "太湖"), ("hongze", "洪泽湖"),
-    ("chao", "巢湖"), ("hulun", "呼伦湖"), ("khanka", "兴凯湖"),
-    ("xingkai", "兴凯湖"), ("dian", "滇池"), ("nam", "纳木错"),
+    ("poyang", "鄱阳湖"), ("tai hu", "太湖"), ("taihu", "太湖"), ("tai lake", "太湖"),
+    ("hongze", "洪泽湖"),
+    ("chao hu", "巢湖"), ("chaohu", "巢湖"), ("chao lake", "巢湖"),
+    ("hulun", "呼伦湖"), ("khanka", "兴凯湖"),
+    ("xingkai", "兴凯湖"), ("dian chi", "滇池"), ("dianchi", "滇池"),
+    ("namtso", "纳木错"), ("nam co", "纳木错"), ("namucuo", "纳木错"),
+    ("nam-tso", "纳木错"), ("tengri nor", "纳木错"),
     ("bosten", "博斯腾湖"), ("lop", "罗布泊"), ("tianchi", "天池"),
     ("sayram", "赛里木湖"),
 ]
@@ -166,6 +170,14 @@ def geom_to_json(g, min_area=0.008):
     g = drop_tiny(g, min_area) if g is not None else None
     if g is None:
         return None
+    # d3-geo uses spherical winding: clockwise exteriors, counterclockwise
+    # holes. Shapely / GeoJSON default is the opposite. A counterclockwise
+    # exterior (e.g. the hand-drawn 洞庭湖 ring) inverts and fills the globe
+    # or the projection clip extent, covering the whole map with lake color.
+    try:
+        g = orient(g, sign=-1.0)
+    except Exception:
+        pass
     polys = as_polys(g)
     coords = []
     for p in polys:
@@ -1265,8 +1277,8 @@ def write_thumb(pid, land, period, color):
         fills.append(f'<path d="{d}" fill="{c}" fill-opacity="{op}" stroke="#3a332c" stroke-width="0.6" stroke-opacity=".35"/>')
     svg = f'''<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">
-  <rect width="100%" height="100%" fill="#e7efe9"/>
-  <path d="{d_land}" fill="#efe6d4" stroke="#d4c7b0" stroke-width="0.5"/>
+  <rect width="100%" height="100%" fill="#8eb8d0"/>
+  <path d="{d_land}" fill="#f0d9a0" stroke="#7a5a2e" stroke-width="0.7"/>
   {"".join(fills)}
 </svg>
 '''
